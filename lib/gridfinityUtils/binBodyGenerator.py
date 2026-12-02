@@ -180,12 +180,14 @@ def createGridfinityBinBody(
                 compartmentLengthUnit * compartment.length + wall * (compartment.length - 1),
             )
 
-        def tabPlacement(compartmentX: Dim, compartmentY: Dim, compartmentLength: Dim) -> tuple[Dim, Dim, Dim]:
-            """X and y of the tab's back top corner, along the compartment's back wall, and its length"""
+        def tabPlacement(compartment: BinBodyCompartmentDefinition, compartmentX: Dim, compartmentY: Dim, compartmentLength: Dim) -> tuple[Dim, Dim, Dim]:
+            """X and y of the tab's back top corner, along the compartment's back wall, and its length. The tab offset and
+            length are kept within the compartment's share of the bin width, past it a tab misses its compartment"""
+            compartmentUnits = input.binWidth * compartment.width / input.compartmentsByX
             return (
-                compartmentX + input.baseWidth * max(0, min(input.tabPosition, input.binWidth - input.tabLength)),
+                compartmentX + input.baseWidth * max(0, min(input.tabPosition, compartmentUnits - input.tabLength)),
                 compartmentY + compartmentLength,
-                input.baseWidth * max(0, min(input.tabLength, input.binWidth)),
+                input.baseWidth * max(0, min(input.tabLength, compartmentUnits)),
             )
 
         useCompartmentPattern = input.isUniformCompartments and len(input.compartments) > 1
@@ -198,7 +200,7 @@ def createGridfinityBinBody(
             compartmentDepth = fullCompartmentDepth if compartment.depth >= fullCompartmentDepth.value else compartment.depth
 
             compartmentTabInput = BinBodyTabGeneratorInput()
-            (tabOriginX, tabOriginY, tabLength) = tabPlacement(compartmentX, compartmentY, compartmentLength)
+            (tabOriginX, tabOriginY, tabLength) = tabPlacement(compartment, compartmentX, compartmentY, compartmentLength)
             compartmentTabInput.origin = adsk.core.Point3D.create(tabOriginX.value, tabOriginY.value, binBodyTotalHeight.value)
             compartmentTabInput.originX = tabOriginX
             compartmentTabInput.originY = tabOriginY
@@ -316,7 +318,7 @@ def createGridfinityBinBody(
             if compartment.label is None or compartment.label.isEmpty:
                 continue
             (compartmentX, compartmentY, compartmentWidth, compartmentLength) = compartmentPlacement(compartment)
-            (tabOriginX, tabOriginY, tabLength) = tabPlacement(compartmentX, compartmentY, compartmentLength)
+            (tabOriginX, tabOriginY, tabLength) = tabPlacement(compartment, compartmentX, compartmentY, compartmentLength)
             # tabs are trimmed to their compartment
             labelMinX = tabOriginX if tabOriginX.value >= compartmentX.value else compartmentX
             tabMaxX = tabOriginX + tabLength
