@@ -131,7 +131,7 @@ A filled bin, intended as a start for further editing, for example subtracting a
 ## Bin wall thickness
 Default: <!-- default:bin_wall_thickness -->
 
-Thickness of the bin walls, and of the bottom of a shelled bin.
+Thickness of the bin walls, and of the bottom of a shelled bin, from 0.4 to 5 mm.
 
 ## Generate lip for stackability
 Default: <!-- default:with_lip -->

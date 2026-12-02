@@ -1,0 +1,13 @@
+{
+    "description": "1x1x1 bin with 5 mm walls, a full lip, a scoop and a label tab, the least room inside there is",
+    "generator": "bin",
+    "settings": {
+        "binWidth": 1,
+        "binLength": 1,
+        "binHeight": 1,
+        "wallThickness": 5.0,
+        "lipType": "Full",
+        "hasScoop": true,
+        "hasTab": true
+    }
+}
