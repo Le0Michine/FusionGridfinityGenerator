@@ -1,5 +1,5 @@
 # Opened from the add-in's error panel with the fields filled in through the link, see lib/errorReport.py. Field ids
-# are what the link sets, keep them in step with FIELD_* there
+# are what the link sets, keep them in step with FIELD_* there. A rebuild opens rebuild-error-report.yml instead
 name: Error report
 description: A failed build, reported from the add-in's Gridfinity error panel
 title: "[Error report] "
@@ -26,12 +26,6 @@ body:
       description: >-
         What was built. When it's empty the add-in couldn't fit it in the link and copied it to the clipboard,
         paste it here.
-      render: json
-  - type: textarea
-    id: previous-config
-    attributes:
-      label: Config before the rebuild
-      description: Only for a bin or baseplate rebuilt in place.
       render: json
   - type: textarea
     id: trace

@@ -1,0 +1,43 @@
+# Opened from the add-in's error panel for a bin or baseplate rebuilt in place, the fields filled in through the link,
+# see lib/errorReport.py. Field ids are what the link sets, keep them in step with FIELD_* there and with
+# error-report.yml, the form for a new build
+name: Rebuild error report
+description: A failed rebuild of a bin or baseplate, reported from the add-in's Gridfinity error panel
+title: "[Error report] "
+labels: ["error report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Filled in by the add-in. Add anything that helps below, like what you changed before it failed.
+  - type: textarea
+    id: details
+    attributes:
+      label: What were you doing
+      description: Optional, what you changed or clicked before it failed.
+  - type: textarea
+    id: error
+    attributes:
+      label: Error
+      description: The error and the versions of the add-in and Fusion.
+  - type: textarea
+    id: config
+    attributes:
+      label: Config
+      description: >-
+        What was built. When it's empty the add-in couldn't fit it in the link and copied it to the clipboard,
+        paste it here.
+      render: json
+  - type: textarea
+    id: previous-config
+    attributes:
+      label: Config before the rebuild
+      description: >-
+        What it was built with before. When it's empty the add-in couldn't fit it in the link and copied it to the
+        clipboard, paste it here.
+      render: json
+  - type: textarea
+    id: trace
+    attributes:
+      label: Stack trace
+      render: text
