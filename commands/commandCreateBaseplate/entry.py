@@ -218,18 +218,18 @@ INFO_TEXT = ("<b>Help:</b> Info for inputs can be found "
 
 def infoText():
     version = tagUtils.getGeneratorVersion()
-    return f"{i18n.t(INFO_TEXT)}<br><span style=\"color:#808080; font-size:small\">{i18n.t('Version {version}', version=version)}</span>" if version else i18n.t(INFO_TEXT)
+    return f"{i18n.value(INFO_TEXT)}<br><span style=\"color:#808080; font-size:small\">{i18n.t('common.version', version=version)}</span>" if version else i18n.value(INFO_TEXT)
 
 INPUTS_VALID = True
 isApplyingBedPreset = False
 
 def getErrorMessage(text = "An unknown error occurred, please validate your inputs and try again"):
     stackTrace = traceback.format_exc()
-    return f"{i18n.t(text)}:<br>{stackTrace}"
+    return f"{i18n.value(text)}:<br>{stackTrace}"
 
 def showErrorInMessageBox(text = "An unknown error occurred, please validate your inputs and try again"):
     if ui:
-        ui.messageBox(getErrorMessage(text), i18n.t('{name} Error', name=i18n.t(CMD_NAME)))
+        ui.messageBox(getErrorMessage(text), i18n.t('common.error', name=i18n.value(CMD_NAME)))
 
 # Executed when add-in is run.
 def start():
@@ -240,7 +240,7 @@ def start():
         # Create a command Definition.
         cmd_def = ui.commandDefinitions.itemById(CMD_ID)
         if not cmd_def:
-            cmd_def = ui.commandDefinitions.addButtonDefinition(CMD_ID, i18n.t(CMD_NAME), i18n.t(CMD_Description), ICON_FOLDER)
+            cmd_def = ui.commandDefinitions.addButtonDefinition(CMD_ID, i18n.value(CMD_NAME), i18n.value(CMD_Description), ICON_FOLDER)
             if os.path.isfile(TOOL_CLIP_PATH):
                 cmd_def.toolClipFilename = TOOL_CLIP_PATH
 
@@ -264,8 +264,8 @@ def start():
         ui.statusMessage = ""
     except Exception as err:
         futil.log(f'{CMD_NAME} Error occurred at the start, {err}, {getErrorMessage()}')
-        ui.statusMessage = i18n.t('{name} failed to initialize', name=i18n.t(CMD_NAME))
-        showErrorInMessageBox(i18n.t('{name} Critical error occurred at the start, the command will be unavailable, if the issue persists use <a href="https://github.com/Le0Michine/FusionGridfinityGenerator/issues/new">this link</a> to report it', name=i18n.t(CMD_NAME)))
+        ui.statusMessage = i18n.t('common.failed_to_initialize', name=i18n.value(CMD_NAME))
+        showErrorInMessageBox(i18n.t('common.critical_error_occurred_at_the', name=i18n.value(CMD_NAME)))
 
 
 # Executed when add-in is stopped.
@@ -307,7 +307,7 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
     rebuildBodyToken = pendingRebuildBody.entityToken if pendingRebuildBody is not None else None
     dialogInfo = infoText()
     if pendingRebuildBody is not None:
-        dialogInfo = warningLine(i18n.t('<b>Rebuilding {name}</b> in place, features after it in the timeline are kept.', name=html.escape(pendingRebuildBody.name))) + dialogInfo
+        dialogInfo = warningLine(i18n.t('baseplate.b_rebuilding_b_in_place', name=html.escape(pendingRebuildBody.name))) + dialogInfo
     pendingRebuildBody = None
     applyPendingConfig()
 
@@ -316,57 +316,57 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
     # Create a value input field and set the default using 1 unit of the default length unit.
     defaultLengthUnits = app.activeProduct.unitsManager.defaultLengthUnits
 
-    infoGroup = inputs.addGroupCommandInput(INFO_GROUP, i18n.t('Info'))
+    infoGroup = inputs.addGroupCommandInput(INFO_GROUP, i18n.t('common.info'))
     infoGroup.isExpanded = uiState.getState(INFO_GROUP)
     uiState.registerCommandInput(infoGroup)
     addInfoPage(infoGroup.children, INFO_BROWSER)
 
-    basicSizesGroup = inputs.addGroupCommandInput(BASIC_SIZES_GROUP, i18n.t('Basic size'))
+    basicSizesGroup = inputs.addGroupCommandInput(BASIC_SIZES_GROUP, i18n.t('baseplate.basic_size'))
     basicSizesGroup.isExpanded = uiState.getState(BASIC_SIZES_GROUP)
     uiState.registerCommandInput(basicSizesGroup)
-    baseWidthUnitInput = basicSizesGroup.children.addValueInput(BASEPLATE_BASE_UNIT_WIDTH_INPUT, i18n.t('Base width unit, X (mm)'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_BASE_UNIT_WIDTH_INPUT)))
+    baseWidthUnitInput = basicSizesGroup.children.addValueInput(BASEPLATE_BASE_UNIT_WIDTH_INPUT, i18n.t('baseplate.base_width_unit_x_mm'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_BASE_UNIT_WIDTH_INPUT)))
     baseWidthUnitInput.minimumValue = const.BASE_UNIT_MIN
     baseWidthUnitInput.isMinimumInclusive = True
     uiState.registerCommandInput(baseWidthUnitInput)
-    baseLengthUnitInput = basicSizesGroup.children.addValueInput(BASEPLATE_BASE_UNIT_LENGTH_INPUT, i18n.t('Base length unit, Y (mm)'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_BASE_UNIT_LENGTH_INPUT)))
+    baseLengthUnitInput = basicSizesGroup.children.addValueInput(BASEPLATE_BASE_UNIT_LENGTH_INPUT, i18n.t('baseplate.base_length_unit_y_mm'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_BASE_UNIT_LENGTH_INPUT)))
     baseLengthUnitInput.minimumValue = const.BASE_UNIT_MIN
     baseLengthUnitInput.isMinimumInclusive = True
     uiState.registerCommandInput(baseLengthUnitInput)
 
-    xyClearanceInput = basicSizesGroup.children.addValueInput(BIN_XY_CLEARANCE_INPUT_ID, i18n.t('Bin xy clearance (mm)'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BIN_XY_CLEARANCE_INPUT_ID)))
+    xyClearanceInput = basicSizesGroup.children.addValueInput(BIN_XY_CLEARANCE_INPUT_ID, i18n.t('common.bin_xy_clearance_mm'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BIN_XY_CLEARANCE_INPUT_ID)))
     xyClearanceInput.minimumValue = 0.01
     xyClearanceInput.isMinimumInclusive = True
     xyClearanceInput.maximumValue = 0.05
     xyClearanceInput.isMaximumInclusive = True
-    xyClearanceInput.tooltip = i18n.t("Gap on each side between a bin and its cell, the sockets are made larger by it. Keep it the same as the bins' xy clearance. Must be within range [0.1, 0.5]mm")
+    xyClearanceInput.tooltip = i18n.t('baseplate.gap_on_each_side_between')
     uiState.registerCommandInput(xyClearanceInput)
-    plateEdgeClearanceInput = basicSizesGroup.children.addValueInput(PLATE_EDGE_CLEARANCE_INPUT, i18n.t('Plate edge clearance (mm)'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PLATE_EDGE_CLEARANCE_INPUT)))
+    plateEdgeClearanceInput = basicSizesGroup.children.addValueInput(PLATE_EDGE_CLEARANCE_INPUT, i18n.t('baseplate.plate_edge_clearance_mm'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PLATE_EDGE_CLEARANCE_INPUT)))
     plateEdgeClearanceInput.minimumValue = 0.0025
     plateEdgeClearanceInput.isMinimumInclusive = True
     plateEdgeClearanceInput.maximumValue = 0.025
     plateEdgeClearanceInput.isMaximumInclusive = True
-    plateEdgeClearanceInput.tooltip = i18n.t("How far the edge of a plate stops short of the grid line where it meets another, fill pieces or grid units plates glued side by side leave twice it between them. Must be within range [0.025, 0.25]mm")
+    plateEdgeClearanceInput.tooltip = i18n.t('baseplate.how_far_the_edge_of')
     uiState.registerCommandInput(plateEdgeClearanceInput)
 
-    mainDimensionsGroup = inputs.addGroupCommandInput(XY_DIMENSIONS_GROUP, i18n.t('Main dimensions'))
+    mainDimensionsGroup = inputs.addGroupCommandInput(XY_DIMENSIONS_GROUP, i18n.t('common.main_dimensions'))
     mainDimensionsGroup.isExpanded = uiState.getState(XY_DIMENSIONS_GROUP)
     uiState.registerCommandInput(mainDimensionsGroup)
-    sizingModeDropdown = mainDimensionsGroup.children.addDropDownCommandInput(SIZING_MODE_DROPDOWN, i18n.t('Sizing mode'), adsk.core.DropDownStyles.TextListDropDownStyle)
-    sizingModeDropdown.tooltip = i18n.t("Fill area generates the grid for a whole area, e.g. a drawer, split into pieces fitting the print bed")
+    sizingModeDropdown = mainDimensionsGroup.children.addDropDownCommandInput(SIZING_MODE_DROPDOWN, i18n.t('baseplate.sizing_mode'), adsk.core.DropDownStyles.TextListDropDownStyle)
+    sizingModeDropdown.tooltip = i18n.t('baseplate.fill_area_generates_the_grid')
     for sizingMode in [SIZING_MODE_FILL_AREA, SIZING_MODE_GRID_UNITS]:
         sizingModeDropdown.listItems.add(i18n.item(sizingMode), uiState.getState(SIZING_MODE_DROPDOWN) == sizingMode)
     uiState.registerCommandInput(sizingModeDropdown)
 
-    baseplateWidthInput = mainDimensionsGroup.children.addIntegerSpinnerCommandInput(BASEPLATE_WIDTH_INPUT, i18n.t('Plate width, X (u)'), 1, 100, 1, uiState.getState(BASEPLATE_WIDTH_INPUT))
+    baseplateWidthInput = mainDimensionsGroup.children.addIntegerSpinnerCommandInput(BASEPLATE_WIDTH_INPUT, i18n.t('baseplate.plate_width_x_u'), 1, 100, 1, uiState.getState(BASEPLATE_WIDTH_INPUT))
     uiState.registerCommandInput(baseplateWidthInput)
-    baseplateLengthInput = mainDimensionsGroup.children.addIntegerSpinnerCommandInput(BASEPLATE_LENGTH_INPUT, i18n.t('Plate length, Y (u)'), 1, 100, 1, uiState.getState(BASEPLATE_LENGTH_INPUT))
+    baseplateLengthInput = mainDimensionsGroup.children.addIntegerSpinnerCommandInput(BASEPLATE_LENGTH_INPUT, i18n.t('baseplate.plate_length_y_u'), 1, 100, 1, uiState.getState(BASEPLATE_LENGTH_INPUT))
     uiState.registerCommandInput(baseplateLengthInput)
 
-    fillAreaWidthInput = mainDimensionsGroup.children.addValueInput(FILL_AREA_WIDTH_INPUT, i18n.t('Area width, X'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(FILL_AREA_WIDTH_INPUT)))
+    fillAreaWidthInput = mainDimensionsGroup.children.addValueInput(FILL_AREA_WIDTH_INPUT, i18n.t('baseplate.area_width_x'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(FILL_AREA_WIDTH_INPUT)))
     fillAreaWidthInput.minimumValue = 0
     fillAreaWidthInput.isMinimumInclusive = False
     uiState.registerCommandInput(fillAreaWidthInput)
-    fillAreaLengthInput = mainDimensionsGroup.children.addValueInput(FILL_AREA_LENGTH_INPUT, i18n.t('Area length, Y'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(FILL_AREA_LENGTH_INPUT)))
+    fillAreaLengthInput = mainDimensionsGroup.children.addValueInput(FILL_AREA_LENGTH_INPUT, i18n.t('baseplate.area_length_y'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(FILL_AREA_LENGTH_INPUT)))
     fillAreaLengthInput.minimumValue = 0
     fillAreaLengthInput.isMinimumInclusive = False
     uiState.registerCommandInput(fillAreaLengthInput)
@@ -374,19 +374,19 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
         (FILL_ALIGN_X_DROPDOWN, 'Grid position, X', FILL_ALIGN_X_OPTIONS),
         (FILL_ALIGN_Y_DROPDOWN, 'Grid position, Y', FILL_ALIGN_Y_OPTIONS),
     ]:
-        alignDropdown = mainDimensionsGroup.children.addDropDownCommandInput(inputId, i18n.t(label), adsk.core.DropDownStyles.TextListDropDownStyle)
-        alignDropdown.tooltip = i18n.t("Side the grid is pushed to, the padding fills the rest of the space")
+        alignDropdown = mainDimensionsGroup.children.addDropDownCommandInput(inputId, i18n.value(label), adsk.core.DropDownStyles.TextListDropDownStyle)
+        alignDropdown.tooltip = i18n.t('baseplate.side_the_grid_is_pushed')
         for option in options.keys():
             alignDropdown.listItems.add(i18n.item(option), uiState.getState(inputId) == option)
         uiState.registerCommandInput(alignDropdown)
-    fillHalfCellsInput = mainDimensionsGroup.children.addBoolValueInput(FILL_HALF_CELLS_INPUT, i18n.t('Fill gaps with half cells'), True, '', uiState.getState(FILL_HALF_CELLS_INPUT))
-    fillHalfCellsInput.tooltip = i18n.t("Where the space left past the grid fits a row of half size sockets, adds one instead of solid padding")
+    fillHalfCellsInput = mainDimensionsGroup.children.addBoolValueInput(FILL_HALF_CELLS_INPUT, i18n.t('baseplate.fill_gaps_with_half_cells'), True, '', uiState.getState(FILL_HALF_CELLS_INPUT))
+    fillHalfCellsInput.tooltip = i18n.t('baseplate.where_the_space_left_past')
     uiState.registerCommandInput(fillHalfCellsInput)
 
-    printBedGroup = mainDimensionsGroup.children.addGroupCommandInput(PRINT_BED_GROUP, i18n.t('Print bed'))
+    printBedGroup = mainDimensionsGroup.children.addGroupCommandInput(PRINT_BED_GROUP, i18n.t('baseplate.print_bed'))
     printBedGroup.isExpanded = uiState.getState(PRINT_BED_GROUP)
     uiState.registerCommandInput(printBedGroup)
-    printBedPresetDropdown = printBedGroup.children.addDropDownCommandInput(PRINT_BED_PRESET_DROPDOWN, i18n.t('Printer'), adsk.core.DropDownStyles.TextListDropDownStyle)
+    printBedPresetDropdown = printBedGroup.children.addDropDownCommandInput(PRINT_BED_PRESET_DROPDOWN, i18n.t('common.printer'), adsk.core.DropDownStyles.TextListDropDownStyle)
     presetNames = [printBeds.PRINT_BED_CUSTOM] + list(printBeds.PRINT_BED_PRESETS.keys())
     # a preset saved with the defaults can be gone from the list since, the bed size it set stays as custom
     if uiState.getState(PRINT_BED_PRESET_DROPDOWN) not in presetNames:
@@ -397,135 +397,135 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
         printBedPresetDropdown.listItems.item(0).isSelected = True
         uiState.updateValue(PRINT_BED_PRESET_DROPDOWN, printBeds.PRINT_BED_CUSTOM)
     uiState.registerCommandInput(printBedPresetDropdown)
-    printBedWidthInput = printBedGroup.children.addValueInput(PRINT_BED_WIDTH_INPUT, i18n.t('Bed width, X'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PRINT_BED_WIDTH_INPUT)))
+    printBedWidthInput = printBedGroup.children.addValueInput(PRINT_BED_WIDTH_INPUT, i18n.t('common.bed_width_x'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PRINT_BED_WIDTH_INPUT)))
     printBedWidthInput.minimumValue = 0
     printBedWidthInput.isMinimumInclusive = False
     uiState.registerCommandInput(printBedWidthInput)
-    printBedLengthInput = printBedGroup.children.addValueInput(PRINT_BED_LENGTH_INPUT, i18n.t('Bed length, Y'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PRINT_BED_LENGTH_INPUT)))
+    printBedLengthInput = printBedGroup.children.addValueInput(PRINT_BED_LENGTH_INPUT, i18n.t('common.bed_length_y'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PRINT_BED_LENGTH_INPUT)))
     printBedLengthInput.minimumValue = 0
     printBedLengthInput.isMinimumInclusive = False
     uiState.registerCommandInput(printBedLengthInput)
-    printBedMarginInput = printBedGroup.children.addValueInput(PRINT_BED_MARGIN_INPUT, i18n.t('Bed margin'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PRINT_BED_MARGIN_INPUT)))
+    printBedMarginInput = printBedGroup.children.addValueInput(PRINT_BED_MARGIN_INPUT, i18n.t('common.bed_margin'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(PRINT_BED_MARGIN_INPUT)))
     printBedMarginInput.minimumValue = 0
     printBedMarginInput.isMinimumInclusive = True
-    printBedMarginInput.tooltip = i18n.t("Space kept clear on every side of the bed")
+    printBedMarginInput.tooltip = i18n.t('baseplate.space_kept_clear_on_every')
     uiState.registerCommandInput(printBedMarginInput)
 
     # not registered, as it holds no value to save with the defaults
-    mainDimensionsGroup.children.addBrowserCommandInput(LAYOUT_BROWSER, i18n.t('Result'), LAYOUT_HTML_URL, 220, 220)
+    mainDimensionsGroup.children.addBrowserCommandInput(LAYOUT_BROWSER, i18n.t('baseplate.result'), LAYOUT_HTML_URL, 220, 220)
 
-    plateFeaturesGroup = inputs.addGroupCommandInput(PLATE_FEATURES_GROUP, i18n.t('Features'))
+    plateFeaturesGroup = inputs.addGroupCommandInput(PLATE_FEATURES_GROUP, i18n.t('baseplate.features'))
     plateFeaturesGroup.isExpanded = uiState.getState(PLATE_FEATURES_GROUP)
     uiState.registerCommandInput(plateFeaturesGroup)
-    plateTypeDropdown = plateFeaturesGroup.children.addDropDownCommandInput(BASEPLATE_TYPE_DROPDOWN, i18n.t('Baseplate type'), adsk.core.DropDownStyles.LabeledIconDropDownStyle)
+    plateTypeDropdown = plateFeaturesGroup.children.addDropDownCommandInput(BASEPLATE_TYPE_DROPDOWN, i18n.t('baseplate.baseplate_type'), adsk.core.DropDownStyles.LabeledIconDropDownStyle)
     plateTypeDropdownInitialState = uiState.getState(BASEPLATE_TYPE_DROPDOWN)
     plateTypeDropdown.listItems.add(i18n.item(BASEPLATE_TYPE_LIGHT), plateTypeDropdownInitialState == BASEPLATE_TYPE_LIGHT)
     plateTypeDropdown.listItems.add(i18n.item(BASEPLATE_TYPE_SKELETONIZED), plateTypeDropdownInitialState == BASEPLATE_TYPE_SKELETONIZED)
     plateTypeDropdown.listItems.add(i18n.item(BASEPLATE_TYPE_FULL), plateTypeDropdownInitialState == BASEPLATE_TYPE_FULL)
     uiState.registerCommandInput(plateTypeDropdown)
-    jointOriginsInput = plateFeaturesGroup.children.addBoolValueInput(BASEPLATE_JOINT_ORIGINS_INPUT, i18n.t('Add joint origins'), True, '', uiState.getState(BASEPLATE_JOINT_ORIGINS_INPUT))
-    jointOriginsInput.tooltip = i18n.t('A joint origin at the bottom center of every socket, to joint bins into it')
+    jointOriginsInput = plateFeaturesGroup.children.addBoolValueInput(BASEPLATE_JOINT_ORIGINS_INPUT, i18n.t('common.add_joint_origins'), True, '', uiState.getState(BASEPLATE_JOINT_ORIGINS_INPUT))
+    jointOriginsInput.tooltip = i18n.t('baseplate.a_joint_origin_at_the')
     uiState.registerCommandInput(jointOriginsInput)
 
-    magnetCutoutGroup = plateFeaturesGroup.children.addGroupCommandInput(MAGNET_SOCKET_GROUP, i18n.t('Magnet cutouts'))
+    magnetCutoutGroup = plateFeaturesGroup.children.addGroupCommandInput(MAGNET_SOCKET_GROUP, i18n.t('baseplate.magnet_cutouts'))
     magnetCutoutGroup.isExpanded = uiState.getState(MAGNET_SOCKET_GROUP)
     uiState.registerCommandInput(magnetCutoutGroup)
-    generateMagnetSocketInput = magnetCutoutGroup.children.addBoolValueInput(BASEPLATE_WITH_MAGNETS_INPUT, i18n.t('Add magnet cutouts'), True, '', uiState.getState(BASEPLATE_WITH_MAGNETS_INPUT))
+    generateMagnetSocketInput = magnetCutoutGroup.children.addBoolValueInput(BASEPLATE_WITH_MAGNETS_INPUT, i18n.t('baseplate.add_magnet_cutouts'), True, '', uiState.getState(BASEPLATE_WITH_MAGNETS_INPUT))
     uiState.registerCommandInput(generateMagnetSocketInput)
-    magnetSocketDiameterInput = magnetCutoutGroup.children.addValueInput(BASEPLATE_MAGNET_DIAMETER_INPUT, i18n.t('Magnet cutout diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_MAGNET_DIAMETER_INPUT)))
+    magnetSocketDiameterInput = magnetCutoutGroup.children.addValueInput(BASEPLATE_MAGNET_DIAMETER_INPUT, i18n.t('common.magnet_cutout_diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_MAGNET_DIAMETER_INPUT)))
     uiState.registerCommandInput(magnetSocketDiameterInput)
-    magnetSocketDepthInput = magnetCutoutGroup.children.addValueInput(BASEPLATE_MAGNET_HEIGHT_INPUT, i18n.t('Magnet cutout depth'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_MAGNET_HEIGHT_INPUT)))
+    magnetSocketDepthInput = magnetCutoutGroup.children.addValueInput(BASEPLATE_MAGNET_HEIGHT_INPUT, i18n.t('common.magnet_cutout_depth'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_MAGNET_HEIGHT_INPUT)))
     uiState.registerCommandInput(magnetSocketDepthInput)
 
-    screwHoleGroup = plateFeaturesGroup.children.addGroupCommandInput(SCREW_HOLE_GROUP, i18n.t('Screw holes'))
+    screwHoleGroup = plateFeaturesGroup.children.addGroupCommandInput(SCREW_HOLE_GROUP, i18n.t('baseplate.screw_holes'))
     screwHoleGroup.isExpanded = uiState.getState(SCREW_HOLE_GROUP)
     uiState.registerCommandInput(screwHoleGroup)
-    generateScrewHolesInput = screwHoleGroup.children.addBoolValueInput(BASEPLATE_WITH_SCREWS_INPUT, i18n.t('Add screw holes'), True, '', uiState.getState(BASEPLATE_WITH_SCREWS_INPUT))
+    generateScrewHolesInput = screwHoleGroup.children.addBoolValueInput(BASEPLATE_WITH_SCREWS_INPUT, i18n.t('common.add_screw_holes'), True, '', uiState.getState(BASEPLATE_WITH_SCREWS_INPUT))
     uiState.registerCommandInput(generateScrewHolesInput)
-    screwSizeInput = screwHoleGroup.children.addValueInput(BASEPLATE_SCREW_DIAMETER_INPUT, i18n.t('Screw hole diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SCREW_DIAMETER_INPUT)))
+    screwSizeInput = screwHoleGroup.children.addValueInput(BASEPLATE_SCREW_DIAMETER_INPUT, i18n.t('common.screw_hole_diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SCREW_DIAMETER_INPUT)))
     screwSizeInput.minimumValue = 0.1
     screwSizeInput.isMinimumInclusive = True
     screwSizeInput.maximumValue = 1
     screwSizeInput.isMaximumInclusive = True
     uiState.registerCommandInput(screwSizeInput)
 
-    screwHeadSizeInput = screwHoleGroup.children.addValueInput(BASEPLATE_SCREW_HEIGHT_INPUT, i18n.t('Screw head cutout diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SCREW_HEIGHT_INPUT)))
+    screwHeadSizeInput = screwHoleGroup.children.addValueInput(BASEPLATE_SCREW_HEIGHT_INPUT, i18n.t('baseplate.screw_head_cutout_diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SCREW_HEIGHT_INPUT)))
     screwHeadSizeInput.minimumValue = 0.2
     screwHeadSizeInput.isMinimumInclusive = True
     screwHeadSizeInput.maximumValue = 1.5
     screwHeadSizeInput.isMaximumInclusive = True
-    screwHeadSizeInput.tooltip = i18n.t("Must be greater than screw diameter")
+    screwHeadSizeInput.tooltip = i18n.t('baseplate.must_be_greater_than_screw')
     uiState.registerCommandInput(screwHeadSizeInput)
 
-    sidePaddingGroup = plateFeaturesGroup.children.addGroupCommandInput(SIDE_PADDING_GROUP, i18n.t('Side padding'))
+    sidePaddingGroup = plateFeaturesGroup.children.addGroupCommandInput(SIDE_PADDING_GROUP, i18n.t('baseplate.side_padding'))
     sidePaddingGroup.isExpanded = uiState.getState(SIDE_PADDING_GROUP)
     uiState.registerCommandInput(sidePaddingGroup)
-    generateSidePaddingInput = sidePaddingGroup.children.addBoolValueInput(BASEPLATE_WITH_SIDE_PADDING_INPUT, i18n.t('Add side padding'), True, '', uiState.getState(BASEPLATE_WITH_SIDE_PADDING_INPUT))
+    generateSidePaddingInput = sidePaddingGroup.children.addBoolValueInput(BASEPLATE_WITH_SIDE_PADDING_INPUT, i18n.t('baseplate.add_side_padding'), True, '', uiState.getState(BASEPLATE_WITH_SIDE_PADDING_INPUT))
     uiState.registerCommandInput(generateSidePaddingInput)
 
-    sidePaddingLeftInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_LEFT_INPUT, i18n.t('Padding left'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_LEFT_INPUT)))
+    sidePaddingLeftInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_LEFT_INPUT, i18n.t('baseplate.padding_left'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_LEFT_INPUT)))
     sidePaddingLeftInput.minimumValue = 0
     sidePaddingLeftInput.isMinimumInclusive = True
-    sidePaddingLeftInput.tooltip = i18n.t("Must be equal or greater than 0")
+    sidePaddingLeftInput.tooltip = i18n.t('baseplate.must_be_equal_or_greater')
     uiState.registerCommandInput(sidePaddingLeftInput)
 
-    sidePaddingTopInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_TOP_INPUT, i18n.t('Padding top'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_TOP_INPUT)))
+    sidePaddingTopInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_TOP_INPUT, i18n.t('baseplate.padding_top'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_TOP_INPUT)))
     sidePaddingTopInput.minimumValue = 0
     sidePaddingTopInput.isMinimumInclusive = True
-    sidePaddingTopInput.tooltip = i18n.t("Must be equal or greater than 0")
+    sidePaddingTopInput.tooltip = i18n.t('baseplate.must_be_equal_or_greater')
     uiState.registerCommandInput(sidePaddingTopInput)
 
-    sidePaddingRightInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_RIGHT_INPUT, i18n.t('Padding right'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_RIGHT_INPUT)))
+    sidePaddingRightInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_RIGHT_INPUT, i18n.t('baseplate.padding_right'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_RIGHT_INPUT)))
     sidePaddingRightInput.minimumValue = 0
     sidePaddingRightInput.isMinimumInclusive = True
-    sidePaddingRightInput.tooltip = i18n.t("Must be equal or greater than 0")
+    sidePaddingRightInput.tooltip = i18n.t('baseplate.must_be_equal_or_greater')
     uiState.registerCommandInput(sidePaddingRightInput)
 
-    sidePaddingBottomInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_BOTTOM_INPUT, i18n.t('Padding bottom'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_BOTTOM_INPUT)))
+    sidePaddingBottomInput = sidePaddingGroup.children.addValueInput(BASEPLATE_SIDE_PADDING_BOTTOM_INPUT, i18n.t('baseplate.padding_bottom'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_SIDE_PADDING_BOTTOM_INPUT)))
     sidePaddingBottomInput.minimumValue = 0
     sidePaddingBottomInput.isMinimumInclusive = True
-    sidePaddingBottomInput.tooltip = i18n.t("Must be equal or greater than 0")
+    sidePaddingBottomInput.tooltip = i18n.t('baseplate.must_be_equal_or_greater')
     uiState.registerCommandInput(sidePaddingBottomInput)
 
-    advancedPlateSizeGroup = plateFeaturesGroup.children.addGroupCommandInput(ADVANCED_PLATE_SIZE_GROUP, i18n.t('Advanced plate size options'))
+    advancedPlateSizeGroup = plateFeaturesGroup.children.addGroupCommandInput(ADVANCED_PLATE_SIZE_GROUP, i18n.t('baseplate.advanced_plate_size_options'))
     advancedPlateSizeGroup.isExpanded = uiState.getState(ADVANCED_PLATE_SIZE_GROUP)
     uiState.registerCommandInput(advancedPlateSizeGroup)
-    extraBottomThicknessInput = advancedPlateSizeGroup.children.addValueInput(BASEPLATE_EXTRA_THICKNESS_INPUT, i18n.t('Bottom padding (mm)'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_EXTRA_THICKNESS_INPUT)))
+    extraBottomThicknessInput = advancedPlateSizeGroup.children.addValueInput(BASEPLATE_EXTRA_THICKNESS_INPUT, i18n.t('baseplate.bottom_padding_mm'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_EXTRA_THICKNESS_INPUT)))
     extraBottomThicknessInput.minimumValue = 0
     extraBottomThicknessInput.isMinimumInclusive = False
-    extraBottomThicknessInput.tooltip = i18n.t("Solid layer under the sockets of Skeletonized and Full plates, where the magnet sockets and screw holes go. Must be greater than 0")
+    extraBottomThicknessInput.tooltip = i18n.t('baseplate.solid_layer_under_the_sockets')
     uiState.registerCommandInput(extraBottomThicknessInput)
 
-    verticalClearanceInput = advancedPlateSizeGroup.children.addValueInput(BASEPLATE_BIN_Z_CLEARANCE_INPUT, i18n.t('Top trim (mm)'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_BIN_Z_CLEARANCE_INPUT)))
+    verticalClearanceInput = advancedPlateSizeGroup.children.addValueInput(BASEPLATE_BIN_Z_CLEARANCE_INPUT, i18n.t('baseplate.top_trim_mm'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_BIN_Z_CLEARANCE_INPUT)))
     verticalClearanceInput.minimumValue = 0
     verticalClearanceInput.isMinimumInclusive = True
     verticalClearanceInput.maximumValue = 0.3
     verticalClearanceInput.isMaximumInclusive = True
-    verticalClearanceInput.tooltip = i18n.t("How much is cut off the top of the plate, leaving the ridges between the sockets flat, so a bin sits on its feet in the sockets rather than on the ridges. Must be within range [0, 3]mm")
+    verticalClearanceInput.tooltip = i18n.t('baseplate.how_much_is_cut_off')
     uiState.registerCommandInput(verticalClearanceInput)
     
-    generateBaseplateConnectionPinHoleInput = advancedPlateSizeGroup.children.addBoolValueInput(BASEPLATE_HAS_CONNECTION_HOLE_INPUT, i18n.t('Add connection holes'),  True, '', uiState.getState(BASEPLATE_HAS_CONNECTION_HOLE_INPUT))
+    generateBaseplateConnectionPinHoleInput = advancedPlateSizeGroup.children.addBoolValueInput(BASEPLATE_HAS_CONNECTION_HOLE_INPUT, i18n.t('baseplate.add_connection_holes'),  True, '', uiState.getState(BASEPLATE_HAS_CONNECTION_HOLE_INPUT))
     uiState.registerCommandInput(generateBaseplateConnectionPinHoleInput)
-    connectionHoleSizeInput = advancedPlateSizeGroup.children.addValueInput(BASEPLATE_CONNECTION_HOLE_DIAMETER_INPUT, i18n.t('Connection hole diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_CONNECTION_HOLE_DIAMETER_INPUT)))
+    connectionHoleSizeInput = advancedPlateSizeGroup.children.addValueInput(BASEPLATE_CONNECTION_HOLE_DIAMETER_INPUT, i18n.t('baseplate.connection_hole_diameter'), defaultLengthUnits, adsk.core.ValueInput.createByReal(uiState.getState(BASEPLATE_CONNECTION_HOLE_DIAMETER_INPUT)))
     connectionHoleSizeInput.minimumValue = 0.1
     connectionHoleSizeInput.isMinimumInclusive = True
     connectionHoleSizeInput.maximumValue = 0.5
     connectionHoleSizeInput.isMaximumInclusive = True
     uiState.registerCommandInput(connectionHoleSizeInput)
     
-    inputChangesGroup = inputs.addGroupCommandInput(INPUT_CHANGES_GROUP, i18n.t('Inputs'))
+    inputChangesGroup = inputs.addGroupCommandInput(INPUT_CHANGES_GROUP, i18n.t('baseplate.inputs'))
     inputChangesGroup.isExpanded = uiState.getState(INPUT_CHANGES_GROUP)
     uiState.registerCommandInput(inputChangesGroup)
     addDefaultsButtonRow(inputChangesGroup.children, INPUT_CHANGES_BUTTONS_BROWSER)
     addButtonRow(inputChangesGroup.children, CONFIG_BUTTONS_BROWSER)
 
-    previewGroup = inputs.addGroupCommandInput(PREVIEW_GROUP, i18n.t('Preview'))
+    previewGroup = inputs.addGroupCommandInput(PREVIEW_GROUP, i18n.t('common.preview'))
     uiState.registerCommandInput(previewGroup)
     previewGroup.isExpanded = uiState.getState(PREVIEW_GROUP)
-    showLivePreview = previewGroup.children.addBoolValueInput(SHOW_PREVIEW_INPUT, i18n.t('Show preview (slow)'), True, '', uiState.getState(SHOW_PREVIEW_INPUT))
+    showLivePreview = previewGroup.children.addBoolValueInput(SHOW_PREVIEW_INPUT, i18n.t('baseplate.show_preview_slow'), True, '', uiState.getState(SHOW_PREVIEW_INPUT))
     uiState.registerCommandInput(showLivePreview)
     # not registered with the dialog state, it's neither remembered nor part of the generated settings
-    previewGroup.children.addTextBoxCommandInput(PREVIEW_TIME_INPUT, i18n.t('Last preview'), i18n.t('None yet'), 1, True)
+    previewGroup.children.addTextBoxCommandInput(PREVIEW_TIME_INPUT, i18n.t('common.last_preview'), i18n.t('common.none_yet'), 1, True)
 
     updateSizingModeInputs(inputs)
 
@@ -557,10 +557,10 @@ def command_preview(args: adsk.core.CommandEventArgs):
             startTime = time.perf_counter()
             isGenerated = generateBaseplate(args, isPreview=True) is not False
             seconds = time.perf_counter() - startTime
-            inputs.itemById(PREVIEW_TIME_INPUT).text = f'{seconds:.2f} s' if isGenerated else i18n.t('failed after {seconds} s', seconds=f'{seconds:.2f}')
+            inputs.itemById(PREVIEW_TIME_INPUT).text = f'{seconds:.2f} s' if isGenerated else i18n.t('common.failed_after_s', seconds=f'{seconds:.2f}')
         else:
             args.executeFailed = True
-            args.executeFailedMessage = i18n.t('Some inputs are invalid, unable to generate preview')
+            args.executeFailedMessage = i18n.t('common.some_inputs_are_invalid_unable')
 
 
 # This event handler is called when the user changes anything in the command dialog
@@ -649,7 +649,7 @@ def command_incoming_from_html(args: adsk.core.HTMLEventArgs):
             command.doExecutePreview()
 
     def onLoadConfig(text: str, fileName: str):
-        inputsState = readConfig(text, i18n.t('Loaded "{fileName}"', fileName=fileName))
+        inputsState = readConfig(text, i18n.t('common.loaded', fileName=fileName))
         if inputsState is None:
             return
         loadedConfigs.append(fileName)
@@ -687,9 +687,8 @@ def command_destroy(args: adsk.core.CommandEventArgs):
         selection.showBuiltBodies(builtBodies)
         if len(rebuildNotes) > 0:
             ui.messageBox(
-                i18n.t('The baseplate was rebuilt. These features after it need a look, ones using a face or an edge of the '
-                'old baseplate need them picked again:\n\n') + '\n'.join(rebuildNotes),
-                i18n.t(CMD_NAME),
+                i18n.t('baseplate.the_baseplate_was_rebuilt_these') + '\n'.join(rebuildNotes),
+                i18n.value(CMD_NAME),
                 adsk.core.MessageBoxButtonTypes.OKButtonType,
                 adsk.core.MessageBoxIconTypes.WarningIconType,
             )
@@ -756,7 +755,7 @@ def fillLayoutData(inputsState: InputState) -> dict:
     """What the fill layout drawing shows, sizes in mm with the area corner at the origin"""
     error = fillLayoutError(inputsState)
     if error is not None:
-        return {'error': i18n.t(error)}
+        return {'error': i18n.value(error)}
     layout = computeFillLayout(inputsState)
     (baseWidth, baseLength, xyClearance) = (inputsState.baseWidth, inputsState.baseLength, inputsState.xyClearance)
     # the plate reaches past the origin
@@ -785,8 +784,8 @@ def fillLayoutData(inputsState: InputState) -> dict:
             'label': f'{sizeX:g}x{sizeY:g}',
             'cells': [{**rect(*cell[:4]), 'holes': cell[4]} for cell in cells],
         })
-    pieceCount = i18n.t('{count} pieces' if len(layout.pieces) > 1 else '{count} piece', count=len(layout.pieces))
-    uniqueCount = i18n.t(', {count} unique', count=len(shapes)) if len(shapes) < len(layout.pieces) else ''
+    pieceCount = i18n.value('{count} pieces' if len(layout.pieces) > 1 else '{count} piece', count=len(layout.pieces))
+    uniqueCount = i18n.t('baseplate.unique', count=len(shapes)) if len(shapes) < len(layout.pieces) else ''
     halfCellSides = [side for (hasHalfCells, side) in [
         (layout.x.hasHalfCellsStart, 'left'),
         (layout.x.hasHalfCellsEnd, 'right'),
@@ -794,7 +793,7 @@ def fillLayoutData(inputsState: InputState) -> dict:
         (layout.y.hasHalfCellsEnd, 'back'),
     ] if hasHalfCells]
     # the half rows are in the size, the note says where they are
-    halfCellsNote = i18n.t(', half cells {sides}', sides=", ".join(i18n.t(side) for side in halfCellSides)) if len(halfCellSides) > 0 else ''
+    halfCellsNote = i18n.t('baseplate.half_cells', sides=", ".join(i18n.value(side) for side in halfCellSides)) if len(halfCellSides) > 0 else ''
     plateX = layout.x.cells + (layout.x.hasHalfCellsStart + layout.x.hasHalfCellsEnd) / 2
     plateY = layout.y.cells + (layout.y.hasHalfCellsStart + layout.y.hasHalfCellsEnd) / 2
     def padding(axis: baseplateLayout.AxisLayout) -> str:
@@ -804,24 +803,24 @@ def fillLayoutData(inputsState: InputState) -> dict:
         'socket': socketDrawingData(inputsState),
         'pieces': pieces,
         'caption': [
-            f'{i18n.t(inputsState.plateType)} {plateX:g} x {plateY:g} u{halfCellsNote}, {pieceCount}{uniqueCount}',
-            i18n.t('padding X {x} mm, Y {y} mm', x=padding(layout.x), y=padding(layout.y))
-            + (i18n.t(', turned 90° on the bed') if layout.isBedRotated else ''),
+            f'{i18n.value(inputsState.plateType)} {plateX:g} x {plateY:g} u{halfCellsNote}, {pieceCount}{uniqueCount}',
+            i18n.t('baseplate.padding_x_mm_y_mm', x=padding(layout.x), y=padding(layout.y))
+            + (i18n.t('baseplate.turned_90_on_the_bed') if layout.isBedRotated else ''),
         ],
     }
 
 def gridLayoutData(inputsState: InputState) -> dict:
     """What the plate drawing shows in grid units mode, the same shape as the fill layout data with the plate as the only piece"""
     if inputsState.baseWidth <= 0 or inputsState.baseLength <= 0:
-        return {'error': i18n.t('Base units must be greater than 0')}
+        return {'error': i18n.t('baseplate.base_units_must_be_greater')}
     if inputsState.plateWidth <= 0 or inputsState.plateLength <= 0:
-        return {'error': i18n.t('Plate size must be at least 1 x 1 u')}
+        return {'error': i18n.t('baseplate.plate_size_must_be_at')}
     (columns, rows) = (int(inputsState.plateWidth), int(inputsState.plateLength))
     (minX, minY, maxX, maxY) = gridPlateExtent(inputsState)
     def rect(rectMinX: float, rectMinY: float, rectMaxX: float, rectMaxY: float) -> dict:
         return {'x': (rectMinX - minX) * 10, 'y': (rectMinY - minY) * 10, 'width': (rectMaxX - rectMinX) * 10, 'length': (rectMaxY - rectMinY) * 10}
     paddingSides = [
-        f'{i18n.t(side)} {value * 10:.1f}'
+        f'{i18n.value(side)} {value * 10:.1f}'
         for (side, value) in [
             ('left', inputsState.paddingLeft),
             ('top', inputsState.paddingTop),
@@ -840,9 +839,9 @@ def gridLayoutData(inputsState: InputState) -> dict:
             'cells': [{**rect(*cell[:4]), 'holes': cell[4]} for cell in cellRects(inputsState, 0, columns, 0, rows)],
         }],
         'caption': [
-            f'{i18n.t(inputsState.plateType)} {columns} x {rows} u',
+            f'{i18n.value(inputsState.plateType)} {columns} x {rows} u',
             f'{(maxX - minX) * 10:.1f} x {(maxY - minY) * 10:.1f} mm',
-            i18n.t('padding {sides} mm', sides=", ".join(paddingSides)) if len(paddingSides) > 0 else i18n.t('no padding'),
+            i18n.t('baseplate.padding_mm', sides=", ".join(paddingSides)) if len(paddingSides) > 0 else i18n.t('baseplate.no_padding'),
         ],
     }
 
@@ -899,7 +898,7 @@ def generateBaseplate(args: adsk.core.CommandEventArgs, isPreview: bool = False)
         args.executeFailed = True
         args.executeFailedMessage = f'{html.escape(errorReport.errorMessage(err))}<br>See the {errorPalette.PALETTE_TITLE} panel to copy a report of it'
         commonUtils.fileLog(f'{CMD_NAME} Error occurred, {err}, {getErrorMessage()}')
-        errorPalette.show(f'{CMD_NAME} failed', err, reportConfig(inputsState), buildWorkflow(isPreview), rebuiltConfig())
+        errorPalette.show(i18n.t('common.failed', name=CMD_NAME), err, reportConfig(inputsState), buildWorkflow(isPreview), rebuiltConfig())
         return False
 
 def buildWorkflow(isPreview: bool) -> str:
@@ -1066,7 +1065,7 @@ def applyPendingConfig():
     global pendingConfig
     if pendingConfig is None:
         return
-    inputsState = readConfig(configJson.configText(configJson.GENERATOR_BASEPLATE, pendingConfig), i18n.t('Rebuilding' if rebuildBodyToken is not None else 'Cloned'), isFromTag=True)
+    inputsState = readConfig(configJson.configText(configJson.GENERATOR_BASEPLATE, pendingConfig), i18n.value('Rebuilding' if rebuildBodyToken is not None else 'Cloned'), isFromTag=True)
     pendingConfig = None
     if inputsState is not None:
         applyInputsState(inputsState)

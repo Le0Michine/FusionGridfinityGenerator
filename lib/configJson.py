@@ -222,9 +222,9 @@ def readConfig(text: str, generator: str, stateClass: type, current: object, cho
 
 def _displayValue(generator: str, name: str, value) -> str:
     if isinstance(value, bool):
-        return i18n.t('yes' if value else 'no')
+        return i18n.value('yes' if value else 'no')
     if isinstance(value, list):
-        return i18n.t('{count} items', count=len(value))
+        return i18n.t('configjson.items', count=len(value))
     if isinstance(value, str):
         return f'"{value}"'
     if name in MM_FIELDS[generator]:
@@ -237,13 +237,13 @@ def notesText(generator: str, notes: ConfigNotes) -> str:
     """What reading a config changed, a section per kind of change"""
     sections = []
     if notes.unknown:
-        sections.append(i18n.t('Not recognised, skipped:') + '\n' + '\n'.join(f'  • {name}' for name in notes.unknown))
+        sections.append(i18n.t('configjson.not_recognised_skipped') + '\n' + '\n'.join(f'  • {name}' for name in notes.unknown))
     if notes.missing:
-        sections.append(i18n.t('Not in the file, kept the current value:') + '\n' + '\n'.join(
+        sections.append(i18n.t('configjson.not_in_the_file_kept') + '\n' + '\n'.join(
             f'  • {name} ({_displayValue(generator, name, value)})' for (name, value) in notes.missing
         ))
     if notes.replaced:
-        sections.append(i18n.t('Unknown option, used the default:') + '\n' + '\n'.join(
+        sections.append(i18n.t('configjson.unknown_option_used_the_default') + '\n' + '\n'.join(
             f'  • {name} "{value}" → {default}' for (name, value, default) in notes.replaced
         ))
     return '\n\n'.join(sections)

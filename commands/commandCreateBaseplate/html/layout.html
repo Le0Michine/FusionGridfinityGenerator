@@ -256,7 +256,7 @@
             }
             const rect = svgElement('rect', { class: 'padding', x: x, y: y, width: stripWidth, height: stripHeight });
             const title = svgElement('title', {});
-            title.textContent = `padding ${strip.side} ${strip.size.toFixed(1)} mm`;
+            title.textContent = i18n.t(`layout.padding_${strip.side}`, { size: strip.size.toFixed(1) });
             rect.appendChild(title);
             group.appendChild(rect);
             group.appendChild(svgElement('rect', { x: x, y: y, width: stripWidth, height: stripHeight, fill: 'url(#padding-hatch)', 'pointer-events': 'none' }));

@@ -24,13 +24,13 @@ ui = app.userInterface
 _lastFolder = ''
 
 def configButtons(generatorTitle: str, canLoad: bool, canClone: bool) -> list[Button]:
-    title = i18n.t(generatorTitle)
-    buttons = [Button(CONFIG_SAVE, i18n.t('Save to file'), i18n.t('Save these {title} settings to a JSON file', title=title))]
+    title = i18n.value(generatorTitle)
+    buttons = [Button(CONFIG_SAVE, i18n.t('config.save_to_file'), i18n.t('config.save_these_settings_to_a', title=title))]
     if canLoad:
-        buttons.append(Button(CONFIG_LOAD, i18n.t('Load from file'), i18n.t('Set the inputs from {title} settings saved to a file', title=title)))
-    buttons.append(Button(CONFIG_COPY, i18n.t('Copy'), i18n.t('Copy these {title} settings to the clipboard as JSON', title=title)))
+        buttons.append(Button(CONFIG_LOAD, i18n.t('config.load_from_file'), i18n.t('config.set_the_inputs_from_settings', title=title)))
+    buttons.append(Button(CONFIG_COPY, i18n.t('config.copy'), i18n.t('config.copy_these_settings_to_the', title=title)))
     if canClone:
-        buttons.append(Button(CONFIG_CLONE, i18n.t('Clone into new {title}', title=title), i18n.t('Open the {title} dialog with these settings', title=title)))
+        buttons.append(Button(CONFIG_CLONE, i18n.t('config.clone_into_new', title=title), i18n.t('config.open_the_dialog_with_these', title=title)))
     return buttons
 
 def configButtonsHandlers(
@@ -69,8 +69,8 @@ def configButtonsHandlers(
 def saveConfigFile(text: str, fileName: str) -> None:
     global _lastFolder
     dialog = ui.createFileDialog()
-    dialog.title = i18n.t('Save Gridfinity config')
-    dialog.filter = i18n.t(FILE_FILTER)
+    dialog.title = i18n.t('config.save_gridfinity_config')
+    dialog.filter = i18n.value(FILE_FILTER)
     dialog.initialFilename = f'{fileName}.json'
     if _lastFolder:
         dialog.initialDirectory = _lastFolder
@@ -82,14 +82,14 @@ def saveConfigFile(text: str, fileName: str) -> None:
             file.write(text)
         futil.log(f'Saved config to {dialog.filename}')
     except OSError as err:
-        ui.messageBox(i18n.t("Couldn't save the config to {fileName}:\n{err}", fileName=dialog.filename, err=err), i18n.t('Gridfinity config'))
+        ui.messageBox(i18n.t('config.couldn_t_save_the_config', fileName=dialog.filename, err=err), i18n.t('config.gridfinity_config'))
 
 def openConfigFile() -> tuple[str, str] | None:
     """Text and name of the file picked, none when the dialog was cancelled or the file can't be read"""
     global _lastFolder
     dialog = ui.createFileDialog()
-    dialog.title = i18n.t('Load Gridfinity config')
-    dialog.filter = i18n.t(FILE_FILTER)
+    dialog.title = i18n.t('config.load_gridfinity_config')
+    dialog.filter = i18n.value(FILE_FILTER)
     dialog.isMultiSelectEnabled = False
     if _lastFolder:
         dialog.initialDirectory = _lastFolder
@@ -100,17 +100,17 @@ def openConfigFile() -> tuple[str, str] | None:
         with open(dialog.filename, encoding='utf-8') as file:
             return (file.read(), os.path.basename(dialog.filename))
     except (OSError, UnicodeDecodeError) as err:
-        ui.messageBox(i18n.t("Couldn't read {fileName}:\n{err}", fileName=dialog.filename, err=err), i18n.t('Gridfinity config'))
+        ui.messageBox(i18n.t('config.couldn_t_read', fileName=dialog.filename, err=err), i18n.t('config.gridfinity_config'))
         return None
 
 def copyConfig(text: str) -> str | None:
     """What the button shows once it's copied"""
     try:
         clipboard.copyText(text)
-        return i18n.t(COPIED)
+        return i18n.value(COPIED)
     except Exception as err:
         futil.log(f'Couldn\'t copy the config, {err}')
-        ui.messageBox(i18n.t("Couldn't copy to the clipboard:\n{err}", err=err), i18n.t('Gridfinity config'))
+        ui.messageBox(i18n.t('config.couldn_t_copy_to_the', err=err), i18n.t('config.gridfinity_config'))
         return None
 
 def readConfig(
@@ -129,10 +129,10 @@ def readConfig(
     try:
         (state, notes) = configJson.readConfig(text, generator, stateClass, current, choices, isFromTag)
     except configJson.ConfigError as err:
-        ui.messageBox(i18n.t("Couldn't read the config. {err}", err=err), i18n.t('Gridfinity config'))
+        ui.messageBox(i18n.t('config.couldn_t_read_the_config', err=err), i18n.t('config.gridfinity_config'))
         return None
     if not notes.isEmpty():
         details = configJson.notesText(generator, notes)
         futil.log(f'{source} config with changes:\n{details}')
-        ui.messageBox(i18n.t('{source} with changes:\n\n{details}', source=source, details=details), i18n.t('Gridfinity config'), adsk.core.MessageBoxButtonTypes.OKButtonType, adsk.core.MessageBoxIconTypes.WarningIconType)
+        ui.messageBox(i18n.t('config.with_changes', source=source, details=details), i18n.t('config.gridfinity_config'), adsk.core.MessageBoxButtonTypes.OKButtonType, adsk.core.MessageBoxIconTypes.WarningIconType)
     return state

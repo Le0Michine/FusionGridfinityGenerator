@@ -90,32 +90,32 @@ def _label(text: str) -> str:
     for (pattern, key) in [(r'Compartment (\d+) label', 'Compartment {index} label'), (r'Compartment (\d+)', 'Compartment {index}'), (r'Row (\d+)', 'Row {index}')]:
         match = re.fullmatch(pattern, text)
         if match:
-            return i18n.t(key, index=match.group(1))
-    return i18n.t(text)
+            return i18n.value(key, index=match.group(1))
+    return i18n.value(text)
 
 def settingsHtml(tag: dict, parameterExpression=None) -> str:
     """Tag settings for the settings page, with the user parameters the body is tied to
     and their current expressions looked up by name, none when one is gone"""
-    version = tag.get('generatorVersion') or i18n.t('unknown')
-    lines = [f'<span style="color:#808080">{i18n.t("Generated with version {version}", version=html.escape(str(version)))}</span>']
+    version = tag.get('generatorVersion') or i18n.t('common.unknown')
+    lines = [f'<span style="color:#808080">{i18n.t('settings.generated_with_version', version=html.escape(str(version)))}</span>']
     parameters = tag.get('parameters')
     if isinstance(parameters, list) and len(parameters) > 0:
-        lines.append(f'<br><br><b>{i18n.t("Parameters")}</b>')
+        lines.append(f'<br><br><b>{i18n.t('settings.parameters')}</b>')
         for item in parameters:
             if isinstance(item, list) and len(item) == 2:
                 (label, name) = item
                 expression = parameterExpression(name) if parameterExpression is not None else None
-                current = html.escape(str(expression)) if expression is not None else f'<span style="color:#808080">{i18n.t("missing, deleted or renamed")}</span>'
+                current = html.escape(str(expression)) if expression is not None else f'<span style="color:#808080">{i18n.t('settings.missing_deleted_or_renamed')}</span>'
                 lines.append(f'<br>{html.escape(_label(str(label)))}: {html.escape(str(name))} = {current}')
     settings = tag.get('settings')
     if not isinstance(settings, list) or len(settings) == 0:
-        lines.append('<br>' + i18n.t("Settings weren't recorded, this was generated before the generator kept them."))
+        lines.append('<br>' + i18n.t('settings.settings_weren_t_recorded_this'))
         return ''.join(lines)
     for section in settings:
         if not isinstance(section, dict):
             continue
-        lines.append(f'<br><br><b>{html.escape(i18n.t(str(section.get("title", ""))))}</b>')
+        lines.append(f'<br><br><b>{html.escape(i18n.value(str(section.get("title", ""))))}</b>')
         for item in section.get('items', []):
             if isinstance(item, list) and len(item) == 2:
-                lines.append(f'<br>{html.escape(_label(str(item[0])))}: {html.escape(i18n.t(str(item[1])))}')
+                lines.append(f'<br>{html.escape(_label(str(item[0])))}: {html.escape(i18n.value(str(item[1])))}')
     return ''.join(lines)

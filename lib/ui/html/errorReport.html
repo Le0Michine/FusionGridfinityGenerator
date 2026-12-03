@@ -116,20 +116,20 @@
 <div class="message" id="message"></div>
 <div class="muted" id="environment"></div>
 <div class="actions">
-    <button id="copy">Copy report</button>
-    <button id="openIssue">Copy and open an issue</button>
+    <button id="copy" data-i18n="report.copy_report">Copy report</button>
+    <button id="openIssue" data-i18n="report.copy_and_open_an_issue">Copy and open an issue</button>
     <span id="status" class="muted"></span>
 </div>
 <details open>
-    <summary>Stack trace</summary>
+    <summary data-i18n="report.stack_trace">Stack trace</summary>
     <pre id="trace"></pre>
 </details>
 <details id="configSection">
-    <summary>Config</summary>
+    <summary data-i18n="report.config">Config</summary>
     <pre id="config"></pre>
 </details>
 <details id="previousConfigSection">
-    <summary>Config before the rebuild</summary>
+    <summary data-i18n="report.config_before_the_rebuild">Config before the rebuild</summary>
     <pre id="previousConfig"></pre>
 </details>
 <textarea id="reportText" readonly></textarea>
@@ -180,12 +180,12 @@
         }
         fusionBridge.send(action).then((answer) => {
             if ((answer && answer.copied) || copyHere()) {
-                showStatus(action === 'openIssue' ? 'Copied, the issue has what fit in its link' : 'Copied, paste it into the issue', 'ok');
+                showStatus(action === 'openIssue' ? i18n.t('report.copied_the_issue_has_what') : i18n.t('report.copied_paste_it_into_the'), 'ok');
             } else {
                 // the whole report shown selected, to copy by hand
                 document.getElementById('reportText').classList.add('shown');
                 document.getElementById('reportText').select();
-                showStatus('Couldn\'t copy, the report below is selected to copy it', 'failed');
+                showStatus(i18n.t('report.couldnt_copy'), 'failed');
             }
         });
     }
