@@ -52,6 +52,18 @@ def test_keys_are_not_texts():
         assert re.fullmatch(r"[a-z0-9]+\.[a-z0-9_]+", key), key
 
 
+def _repeated(texts: dict[str, str]) -> dict[str, list[str]]:
+    """English texts kept under more than one key, value() finds an English text's key, so it'd pick one of them"""
+    keys: dict[str, list[str]] = {}
+    for key, text in texts.items():
+        keys.setdefault(text, []).append(key)
+    return {text: found for (text, found) in keys.items() if len(found) > 1}
+
+
+def test_an_english_text_has_one_key():
+    assert _repeated(i18n.TRANSLATIONS["en"]) == {}
+
+
 def test_the_keys_the_code_uses_have_an_english_text():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     used = set()
@@ -139,6 +151,10 @@ def test_page_languages_translate_what_english_has():
 def test_page_keys_are_not_texts():
     assert all(re.fullmatch(r"[a-z0-9]+\.[a-z0-9_]+", key) for key in _page_texts("en"))
 
+
+
+def test_an_english_page_text_has_one_key():
+    assert _repeated(_page_texts("en")) == {}
 
 def test_the_keys_of_the_pages_have_an_english_text():
     english = _page_texts("en")
