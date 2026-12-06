@@ -1,0 +1,11 @@
+{
+    "description": "2x2x4 bin with the thickest walls, 5 mm, well inside the light lip, a scoop and a label tab, issue #185",
+    "generator": "bin",
+    "settings": {
+        "binLength": 2,
+        "binHeight": 4,
+        "wallThickness": 5.0,
+        "hasScoop": true,
+        "hasTab": true
+    }
+}

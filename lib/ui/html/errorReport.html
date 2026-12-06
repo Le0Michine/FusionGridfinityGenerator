@@ -164,8 +164,9 @@
     }
 
     // the browser's own copy, when the add-in couldn't reach the system clipboard
-    function copyHere() {
+    function copyHere(action) {
         const text = document.getElementById('reportText');
+        text.value = action === 'openIssue' ? report.issueClipboard : report.text;
         text.select();
         try {
             return document.execCommand('copy');
@@ -179,8 +180,14 @@
             return;
         }
         fusionBridge.send(action).then((answer) => {
-            if ((answer && answer.copied) || copyHere()) {
-                showStatus(action === 'openIssue' ? i18n.t('report.copied_the_issue_has_what') : i18n.t('report.copied_paste_it_into_the'), 'ok');
+            if ((answer && answer.copied) || copyHere(action)) {
+                showStatus(action !== 'openIssue'
+                    ? i18n.t('report.copied_paste_it_into_the')
+                    : report.issueClipboardIsConfig
+                        ? i18n.t('report.config_did_not_fit_the_link')
+                        : report.issueClipboardIsPreviousConfig
+                            ? i18n.t('report.previous_config_did_not_fit_the_link')
+                            : i18n.t('report.copied_the_issue_has_the_report'), 'ok');
             } else {
                 // the whole report shown selected, to copy by hand
                 document.getElementById('reportText').classList.add('shown');

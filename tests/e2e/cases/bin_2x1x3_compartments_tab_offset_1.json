@@ -1,0 +1,11 @@
+{
+    "description": "2x1x3 bin with 2x1 compartments and a tab offset of 1 unit, as wide as a compartment, its tabs missed their compartments and failed to trim, issue #229",
+    "generator": "bin",
+    "settings": {
+        "binLength": 1,
+        "binHeight": 3,
+        "compartmentsX": 2,
+        "hasTab": true,
+        "tabPosition": 1
+    }
+}

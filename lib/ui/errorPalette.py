@@ -4,7 +4,7 @@ import subprocess
 import webbrowser
 
 from ...lib import fusion360utils as futil
-from ...lib import clipboard, errorReport, tagUtils
+from ...lib import clipboard, defaultSettings, errorReport, tagUtils
 from ... import config
 from . import browserPages
 from ...lib import i18n
@@ -70,7 +70,7 @@ def show(title: str, err: BaseException, buildConfig: str | None, workflow: str,
     global currentReport
     try:
         design = adsk.fusion.Design.cast(app.activeProduct)
-        currentReport = errorReport.createReport(title, err, buildConfig, [['Workflow', workflow]] + environment(design), previousConfig)
+        currentReport = errorReport.createReport(title, err, buildConfig, [['Workflow', workflow]] + environment(design), previousConfig, defaultSettings.SETTINGS)
         palette = ui.palettes.itemById(PALETTE_ID)
         if palette is None:
             palette = ui.palettes.add(PALETTE_ID, i18n.value(PALETTE_TITLE), PAGE_URL, True, True, True, WIDTH, HEIGHT)
@@ -104,7 +104,8 @@ def palette_incoming_from_html(args: adsk.core.HTMLEventArgs):
         elif args.action == COPY:
             answer = {'copied': currentReport is not None and copyToClipboard(currentReport['text'])}
         elif args.action == OPEN_ISSUE:
-            copied = currentReport is not None and copyToClipboard(currentReport['text'])
+            # the config when the link had no room for it, to paste into the form
+            copied = currentReport is not None and copyToClipboard(currentReport['issueClipboard'])
             webbrowser.open(currentReport['issueUrl'] if currentReport is not None else errorReport.ISSUES_URL)
             answer = {'copied': copied}
         else:

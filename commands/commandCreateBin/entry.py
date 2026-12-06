@@ -688,7 +688,7 @@ def is_all_input_valid(inputs: adsk.core.CommandInputs):
     result = result and bin_width.value > 0 and binGrid.isHalfStep(bin_width.value)
     result = result and bin_length.value > 0 and binGrid.isHalfStep(bin_length.value)
     result = result and bin_height.value >= 1
-    result = result and bin_wall_thickness.value >= 0.04 and bin_wall_thickness.value <= 0.2
+    result = result and bin_wall_thickness.value >= 0.04 and bin_wall_thickness.value <= 0.5
     if bin_generate_base.value:
         result = result and (not bin_screw_holes.value or bin_screw_hole_diameter.value > 0.1) and (not bin_magnet_cutouts.value or bin_screw_hole_diameter.value < bin_magnet_cutout_diameter.value)
         result = result and bin_magnet_cutout_depth.value > 0
@@ -813,7 +813,7 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
     binWallThicknessInput = binFeaturesGroup.children.addValueInput(BIN_WALL_THICKNESS_INPUT_ID, i18n.t('bin.bin_wall_thickness'), defaultLengthUnits, adsk.core.ValueInput.createByReal(commandUIState.getState(BIN_WALL_THICKNESS_INPUT_ID)))
     binWallThicknessInput.minimumValue = 0.04
     binWallThicknessInput.isMinimumInclusive = True
-    binWallThicknessInput.maximumValue = 0.2
+    binWallThicknessInput.maximumValue = 0.5
     binWallThicknessInput.isMaximumInclusive = True
     commandUIState.registerCommandInput(binWallThicknessInput)
     generateLipCheckboxInput = binFeaturesGroup.children.addBoolValueInput(BIN_WITH_LIP_INPUT_ID, i18n.t('bin.generate_lip_for_stackability'), True, '', commandUIState.getState(BIN_WITH_LIP_INPUT_ID))

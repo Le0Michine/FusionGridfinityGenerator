@@ -1,0 +1,16 @@
+{
+    "description": "3x2x5 bin with 5 mm walls and dividers, a full lip, a scoop and 2x2 compartments with embossed labels",
+    "generator": "bin",
+    "settings": {
+        "binWidth": 3,
+        "binLength": 2,
+        "wallThickness": 5.0,
+        "lipType": "Full",
+        "hasScoop": true,
+        "hasTab": true,
+        "compartmentsX": 2,
+        "compartmentsY": 2,
+        "labelText": "Spoons",
+        "labelStyle": "Embossed"
+    }
+}

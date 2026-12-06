@@ -1,0 +1,24 @@
+{
+    "bodies": [
+        {
+            "name": "Gridfinity bin 1x1x1",
+            "file": "body1.smt",
+            "volume": 10897.369473,
+            "area": 5289.454323,
+            "bboxMin": [
+                0.0,
+                0.0,
+                -5.0
+            ],
+            "bboxMax": [
+                41.5,
+                41.5,
+                5.8
+            ],
+            "lumps": 1,
+            "faces": 75,
+            "edges": 168,
+            "vertices": 96
+        }
+    ]
+}
