@@ -60,12 +60,12 @@ def inset(corners: list[tuple[float, float]], distance: float) -> list[tuple[flo
         result.append((p[0] + d[0] * t, p[1] + d[1] * t))
     return result
 
-def profile(points: list[tuple[float, float]]) -> str:
+def profile(points: list[tuple[float, float]], wall: float = WALL) -> str:
     """
     The outline of the wall from the bottom of the icon on the outside, around the lip and down the inside, open at the
-    bottom
+    bottom, where the wall is as thick as given
     """
-    corners = [(OUTSIDE_X, WALL_BOTTOM_Y), point(0, LIP_HEIGHT - TOP_TRIM), point(TOP_TRIM, LIP_HEIGHT - TOP_TRIM), *points, (OUTSIDE_X - WALL * SCALE_X, WALL_BOTTOM_Y)]
+    corners = [(OUTSIDE_X, WALL_BOTTOM_Y), point(0, LIP_HEIGHT - TOP_TRIM), point(TOP_TRIM, LIP_HEIGHT - TOP_TRIM), *points, (OUTSIDE_X - wall * SCALE_X, WALL_BOTTOM_Y)]
     inner = inset(corners, LINE)
     # the inside runs past the bottom, the sides go down along the wall
     for index in [0, -1]:
@@ -79,6 +79,10 @@ def lightLip() -> str:
         point(TOP_SLOPE, 0),
         point(WALL, -(TOP_SLOPE - WALL)),
     ])
+
+def lightStraightLip() -> str:
+    """The inside straight down from the end of the top slope past the bin top, a solid bin's top going on from there"""
+    return profile([point(TOP_SLOPE, LIP_HEIGHT - TOP_SLOPE)], wall=TOP_SLOPE)
 
 def fullLip() -> str:
     """The original profile narrowing to a tip, the support under it"""
@@ -95,6 +99,7 @@ def fullLip() -> str:
 # by the names of the dropdown's items, binBodyLipGeneratorInput.LIP_TYPES
 ICONS = {
     'Light': lightLip(),
+    'Light straight': lightStraightLip(),
     'Full': fullLip(),
 }
 

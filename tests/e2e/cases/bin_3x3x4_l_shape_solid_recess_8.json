@@ -1,0 +1,33 @@
+{
+    "description": "3x3x4 L shaped solid bin recessed 8 mm, the recess and the chamfer under the lip following the shape",
+    "generator": "bin",
+    "settings": {
+        "binWidth": 3,
+        "binHeight": 4,
+        "binType": "Solid",
+        "hasCustomShape": true,
+        "shapeCells": [
+            [
+                0,
+                0
+            ],
+            [
+                1,
+                0
+            ],
+            [
+                2,
+                0
+            ],
+            [
+                0,
+                1
+            ],
+            [
+                0,
+                2
+            ]
+        ],
+        "recessDepth": 8
+    }
+}

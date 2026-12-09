@@ -10,6 +10,7 @@
     "wallThickness": 5.0,
     "binType": "Shelled",
     "isShellRounded": true,
+    "recessDepth": 0.0,
     "generateBase": true,
     "generateBody": true,
     "hasJointOrigins": false,

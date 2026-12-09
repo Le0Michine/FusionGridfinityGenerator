@@ -439,11 +439,13 @@ def createShapeCavity(
     targetComponent: adsk.fusion.Component,
     *,
     name: str,
+    depth: Dim | None = None,
+    hasFloorFillet: bool = True,
 ) -> adsk.fusion.BRepBody:
     """
-    Cavity of a shaped bin, the outline moved in by the clearance and the wall from the top down to the floor,
-    rounded along the bottom like a plain bin's compartment. Its outer corners are concentric with the bin's,
-    see baseGenerator.createShapeOutlineSketch
+    Cavity of a shaped bin, the outline moved in by the clearance and the wall from the top down to the floor, or as
+    deep as given, rounded along the bottom like a plain bin's compartment unless it goes without. Its outer corners
+    are concentric with the bin's, see baseGenerator.createShapeOutlineSketch
     """
     planeInput: adsk.fusion.ConstructionPlaneInput = targetComponent.constructionPlanes.createInput()
     planeInput.setByOffset(targetComponent.xYConstructionPlane, lengthInput(topZ))
@@ -463,7 +465,7 @@ def createShapeCavity(
     cavityExtrude = extrudeUtils.simpleDistanceExtrude(
         sketch.profiles.item(0),
         adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
-        topZ - Dim.length(const.BIN_COMPARTMENT_BOTTOM_THICKNESS),
+        depth if depth is not None else topZ - Dim.length(const.BIN_COMPARTMENT_BOTTOM_THICKNESS),
         adsk.fusion.ExtentDirections.NegativeExtentDirection,
         [],
         targetComponent,
@@ -471,6 +473,8 @@ def createShapeCavity(
     )
     cavity = cavityExtrude.bodies.item(0)
     cavity.name = name
+    if not hasFloorFillet:
+        return cavity
     # the same radius along the floor as up the outer corners, so they meet in a round corner like a plain bin's
     floorRadius = compartmentCutoutFilletRadius(binShape.cornerRadius(True, baseConfiguration.cornerFilletRadius, offset))
     filletUtils.createFillet(

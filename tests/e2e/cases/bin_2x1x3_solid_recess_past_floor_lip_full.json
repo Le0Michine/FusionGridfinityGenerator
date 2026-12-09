@@ -1,0 +1,11 @@
+{
+    "description": "2x1x3 solid bin with a full lip, its recess deeper than the bin going down to the floor, the support under the lip kept",
+    "generator": "bin",
+    "settings": {
+        "binLength": 1,
+        "binHeight": 3,
+        "binType": "Solid",
+        "lipType": "Full",
+        "recessDepth": 100
+    }
+}

@@ -18,6 +18,8 @@ class InputState:
     binType: str
     # rounded shell type of Fusion instead of sharp, its simpler faces are easier to cut and combine with later
     isShellRounded: bool
+    # how deep a solid bin is cut in from its top, inside its walls, none leaves it filled, see binBuilder.recessDepth
+    recessDepth: float
 
     generateBase: bool
     generateBody: bool

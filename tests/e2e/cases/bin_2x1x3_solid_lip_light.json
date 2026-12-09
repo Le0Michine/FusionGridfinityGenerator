@@ -1,0 +1,9 @@
+{
+    "description": "2x1x3 solid bin with a light lip, the chamfer under the lip meeting the bin top the wall thickness in, it went straight down, issue #234",
+    "generator": "bin",
+    "settings": {
+        "binLength": 1,
+        "binHeight": 3,
+        "binType": "Solid"
+    }
+}

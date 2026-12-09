@@ -14,7 +14,7 @@ from ... import config
 from ...lib.gridfinityUtils import commonUtils
 from ...lib.gridfinityUtils import const
 from ...lib.gridfinityUtils import labelGenerator
-from ...lib.gridfinityUtils.binBodyLipGeneratorInput import LIP_TYPES, lipHeight
+from ...lib.gridfinityUtils.binBodyLipGeneratorInput import LIP_TYPES, LIP_TYPE_LIGHT, lipHeight, lipTypes
 from ...lib.gridfinityUtils import compartmentLayout
 from ...lib.gridfinityUtils import binShape
 from ...lib.gridfinityUtils import binGrid
@@ -135,6 +135,7 @@ BIN_REAL_DIMENSIONS_TABLE_TOTAL_WIDTH_INCHES = "total_real_width_inches"
 BIN_REAL_DIMENSIONS_TABLE_TOTAL_LENGTH_INCHES = "total_real_length_inches"
 BIN_REAL_DIMENSIONS_TABLE_TOTAL_HEIGHT_INCHES = "total_real_height_inches"
 BIN_WALL_THICKNESS_INPUT_ID = 'bin_wall_thickness'
+BIN_RECESS_DEPTH_INPUT_ID = 'bin_recess_depth'
 BIN_SHELL_ROUNDED_INPUT_ID = 'bin_shell_rounded'
 BIN_GENERATE_BASE_INPUT_ID = 'bin_generate_base'
 BIN_GENERATE_BODY_INPUT_ID = 'bin_generate_body'
@@ -203,6 +204,7 @@ STATE_INPUT_IDS = {
     'wallThickness': BIN_WALL_THICKNESS_INPUT_ID,
     'binType': BIN_TYPE_DROPDOWN_ID,
     'isShellRounded': BIN_SHELL_ROUNDED_INPUT_ID,
+    'recessDepth': BIN_RECESS_DEPTH_INPUT_ID,
     'generateBase': BIN_GENERATE_BASE_INPUT_ID,
     'generateBody': BIN_GENERATE_BODY_INPUT_ID,
     'hasJointOrigins': BIN_JOINT_ORIGINS_INPUT_ID,
@@ -304,6 +306,7 @@ def initDefaultUiState():
     commandUIState.initValue(BIN_TYPE_DROPDOWN_ID, DEFAULT_STATE.binType, adsk.core.DropDownCommandInput.classType())
     commandUIState.initValue(BIN_SHELL_ROUNDED_INPUT_ID, DEFAULT_STATE.isShellRounded, adsk.core.BoolValueCommandInput.classType())
     commandUIState.initValue(BIN_WALL_THICKNESS_INPUT_ID, DEFAULT_STATE.wallThickness, adsk.core.ValueCommandInput.classType())
+    commandUIState.initValue(BIN_RECESS_DEPTH_INPUT_ID, DEFAULT_STATE.recessDepth, adsk.core.ValueCommandInput.classType())
     commandUIState.initValue(BIN_WITH_LIP_INPUT_ID, DEFAULT_STATE.hasLip, adsk.core.BoolValueCommandInput.classType())
     commandUIState.initValue(BIN_WITH_LIP_NOTCHES_INPUT_ID, DEFAULT_STATE.hasLipNotches, adsk.core.BoolValueCommandInput.classType())
     commandUIState.initValue(BIN_LIP_TYPE_INPUT_ID, DEFAULT_STATE.lipType, adsk.core.DropDownCommandInput.classType())
@@ -544,6 +547,19 @@ def hasSingleCompartment() -> bool:
         commandUIState.getState(BIN_COMPARTMENTS_GRID_BASE_LENGTH_ID),
     )) == 1
 
+def updateLipTypeItems():
+    """The lip types the bin type can have, light straight only for solid bins, see lipTypes. A lip type the bin type
+    can't have goes back to light"""
+    lipTypeInput: adsk.core.DropDownCommandInput = commandUIState.getInput(BIN_LIP_TYPE_INPUT_ID)
+    available = lipTypes(commandUIState.getState(BIN_TYPE_DROPDOWN_ID) == BIN_TYPE_SOLID)
+    if commandUIState.getState(BIN_LIP_TYPE_INPUT_ID) not in available:
+        commandUIState.setValue(BIN_LIP_TYPE_INPUT_ID, LIP_TYPE_LIGHT)
+    if [i18n.key(lipTypeInput.listItems.item(i).name) for i in range(lipTypeInput.listItems.count)] != available:
+        lipTypeInput.listItems.clear()
+        for lipType in available:
+            lipTypeInput.listItems.add(i18n.item(lipType), False, os.path.join(LIP_TYPE_ICON_FOLDER, lipType))
+    commandUIState.updateInputFromState(lipTypeInput)
+
 def updateTabHollowSidesInput(isTabEnabled: bool):
     """Side walls are only opened for a hollow tab of a single compartment, the option is cleared when it can't apply"""
     isEnabled = isTabEnabled and commandUIState.getState(BIN_TAB_HOLLOW_INPUT_ID) and hasSingleCompartment()
@@ -689,6 +705,7 @@ def is_all_input_valid(inputs: adsk.core.CommandInputs):
     result = result and bin_length.value > 0 and binGrid.isHalfStep(bin_length.value)
     result = result and bin_height.value >= 1
     result = result and bin_wall_thickness.value >= 0.04 and bin_wall_thickness.value <= 0.5
+    result = result and inputs.itemById(BIN_RECESS_DEPTH_INPUT_ID).value >= 0
     if bin_generate_base.value:
         result = result and (not bin_screw_holes.value or bin_screw_hole_diameter.value > 0.1) and (not bin_magnet_cutouts.value or bin_screw_hole_diameter.value < bin_magnet_cutout_diameter.value)
         result = result and bin_magnet_cutout_depth.value > 0
@@ -816,6 +833,11 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
     binWallThicknessInput.maximumValue = 0.5
     binWallThicknessInput.isMaximumInclusive = True
     commandUIState.registerCommandInput(binWallThicknessInput)
+    recessDepthInput = binFeaturesGroup.children.addValueInput(BIN_RECESS_DEPTH_INPUT_ID, i18n.t('bin.recess_depth'), defaultLengthUnits, adsk.core.ValueInput.createByReal(commandUIState.getState(BIN_RECESS_DEPTH_INPUT_ID)))
+    recessDepthInput.minimumValue = 0
+    recessDepthInput.isMinimumInclusive = True
+    recessDepthInput.tooltip = i18n.t('bin.recess_depth_tooltip')
+    commandUIState.registerCommandInput(recessDepthInput)
     generateLipCheckboxInput = binFeaturesGroup.children.addBoolValueInput(BIN_WITH_LIP_INPUT_ID, i18n.t('bin.generate_lip_for_stackability'), True, '', commandUIState.getState(BIN_WITH_LIP_INPUT_ID))
     commandUIState.registerCommandInput(generateLipCheckboxInput)
     hasLipNotches = binFeaturesGroup.children.addBoolValueInput(BIN_WITH_LIP_NOTCHES_INPUT_ID, i18n.t('bin.generate_lip_notches'), True, '', commandUIState.getState(BIN_WITH_LIP_NOTCHES_INPUT_ID))
@@ -823,9 +845,8 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
     commandUIState.registerCommandInput(hasLipNotches)
     lipTypeInput = binFeaturesGroup.children.addDropDownCommandInput(BIN_LIP_TYPE_INPUT_ID, i18n.t('bin.lip_type'), adsk.core.DropDownStyles.LabeledIconDropDownStyle)
     lipTypeInput.tooltip = i18n.t('bin.light_keeps_the_inside_of')
-    for lipType in LIP_TYPES:
-        lipTypeInput.listItems.add(i18n.item(lipType), lipType == commandUIState.getState(BIN_LIP_TYPE_INPUT_ID), os.path.join(LIP_TYPE_ICON_FOLDER, lipType))
     commandUIState.registerCommandInput(lipTypeInput)
+    updateLipTypeItems()
     lipTopTrimmedInput = binFeaturesGroup.children.addBoolValueInput(BIN_LIP_TOP_TRIMMED_INPUT_ID, i18n.t('bin.trim_lip_top'), True, '', commandUIState.getState(BIN_LIP_TOP_TRIMMED_INPUT_ID))
     lipTopTrimmedInput.tooltip = i18n.t('bin.cuts_the_top_of_the')
     commandUIState.registerCommandInput(lipTopTrimmedInput)
@@ -1157,7 +1178,12 @@ def onChangeValidate():
     binType: str = commandUIState.getState(BIN_TYPE_DROPDOWN_ID)
     # scoop and tab only follow a rectangle so far
     shaped = isShaped()
-    commandUIState.getInput(BIN_WALL_THICKNESS_INPUT_ID).isEnabled = generateBody and not binType == BIN_TYPE_SOLID
+    updateLipTypeItems()
+    # a solid bin has walls around its recess, or where the chamfer under a light lip widens them into it
+    hasLipChamfer = commandUIState.getState(BIN_WITH_LIP_INPUT_ID) and commandUIState.getState(BIN_LIP_TYPE_INPUT_ID) == LIP_TYPE_LIGHT
+    hasRecess = commandUIState.getState(BIN_RECESS_DEPTH_INPUT_ID) > 0
+    commandUIState.getInput(BIN_WALL_THICKNESS_INPUT_ID).isEnabled = generateBody and (binType != BIN_TYPE_SOLID or hasLipChamfer or hasRecess)
+    commandUIState.getInput(BIN_RECESS_DEPTH_INPUT_ID).isEnabled = generateBody and binType == BIN_TYPE_SOLID
     commandUIState.getInput(BIN_WITH_LIP_INPUT_ID).isEnabled = generateBody
     commandUIState.getInput(BIN_WITH_LIP_NOTCHES_INPUT_ID).isEnabled = generateBody
     commandUIState.getInput(BIN_LIP_TYPE_INPUT_ID).isEnabled = generateBody

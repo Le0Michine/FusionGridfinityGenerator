@@ -1,0 +1,10 @@
+{
+    "description": "2x1x3 solid bin recessed 1 mm, the least a recess goes in",
+    "generator": "bin",
+    "settings": {
+        "binLength": 1,
+        "binHeight": 3,
+        "binType": "Solid",
+        "recessDepth": 1
+    }
+}

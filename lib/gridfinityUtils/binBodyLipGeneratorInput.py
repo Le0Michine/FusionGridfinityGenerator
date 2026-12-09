@@ -4,11 +4,45 @@ import math
 from . import const
 from .dim import Dim
 
-# the socket's inner wall goes straight down to the bin top
+# the socket's inner wall goes straight down, then a chamfer under it widens into a thinner bin wall
 LIP_TYPE_LIGHT = 'Light'
+# for solid bins, the socket's inner wall goes straight down to the bin top without the chamfer. Other bins keep it,
+# the lip would overhang their cavity, so it's only offered for solid ones, see lipTypes
+LIP_TYPE_LIGHT_STRAIGHT = 'Light straight'
 # the original Gridfinity profile, narrowing at 45 degrees to its inner tip with a support under it
 LIP_TYPE_FULL = 'Full'
-LIP_TYPES = [LIP_TYPE_LIGHT, LIP_TYPE_FULL]
+LIP_TYPES = [LIP_TYPE_LIGHT, LIP_TYPE_LIGHT_STRAIGHT, LIP_TYPE_FULL]
+
+def lipTypes(isSolid: bool) -> list[str]:
+    """The lip types a bin of the type can have, light straight only differs from light for solid bins"""
+    return LIP_TYPES if isSolid else [lipType for lipType in LIP_TYPES if lipType != LIP_TYPE_LIGHT_STRAIGHT]
+
+def hasLipBottomChamfer(isSolid: bool, lipType: str) -> bool:
+    """
+    Whether a thinner wall is widened into the lip by a chamfer under it, all but a solid bin's light straight lip.
+    A full lip has its support instead and a wall as thick as the lip needs none, see binBodyGenerator
+    """
+    return not (isSolid and lipType == LIP_TYPE_LIGHT_STRAIGHT)
+
+def lightLipInnerInset(xyClearance: float) -> float:
+    """How far the inside of a light lip is in from the bin outline, see binBodyLipGenerator.lipInnerInset"""
+    return const.BIN_LIP_WALL_THICKNESS - xyClearance
+
+def recessWallThickness(wallThickness: float, hasLip: bool, lipType: str, xyClearance: float) -> float:
+    """
+    The walls around a solid bin's recess. A light straight lip has no chamfer leading into a thinner wall, the walls
+    are at least as thick as it, so it goes straight down into them
+    """
+    if hasLip and lipType == LIP_TYPE_LIGHT_STRAIGHT:
+        return max(wallThickness, lightLipInnerInset(xyClearance))
+    return wallThickness
+
+def recessDepth(depth: float, topZ: float) -> float | None:
+    """
+    How deep a solid bin's recess is cut from the body top at topZ, none when it goes down to the floor, where it
+    follows the bin height like a hollow bin's cavity
+    """
+    return depth if depth < topZ - const.BIN_COMPARTMENT_BOTTOM_THICKNESS else None
 
 def lipTopTrimHeight(isTrimmed: bool) -> float:
     """How much is cut off the lip top to leave it flat, none leaves the sharp edge of the original profile"""

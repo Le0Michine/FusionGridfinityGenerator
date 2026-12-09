@@ -14,7 +14,7 @@ from ...lib.gridfinityUtils import commonUtils
 from ...lib.gridfinityUtils import const
 from ...lib.gridfinityUtils import parameterUtils
 from ...lib.gridfinityUtils.dim import Dim
-from ...lib.gridfinityUtils.baseGenerator import createFootGrid, cutBaseClearance, cutWallJunctionPockets, footCenters, createCellJointOrigins, keepBodiesInCells, cutOutsideShape, cutShapeWallJunctionPockets
+from ...lib.gridfinityUtils.baseGenerator import createFootGrid, cutBaseClearance, cutWallJunctionPockets, footCenters, createCellJointOrigins, keepBodiesInCells, cutOutsideShape, cutShapeWallJunctionPockets, shapeGridInput
 from ...lib.gridfinityUtils.baseGeneratorInput import BaseGeneratorInput
 from ...lib.gridfinityUtils.binBodyGenerator import createGridfinityBinBody, createShapeCavity, createBinLipSupport, binBodyTopHeight, createCompartmentCutout, compartmentCutoutFilletRadius, tabTopClearance, createTabLabel, hollowTabWallThickness
 from ...lib.gridfinityUtils import labelGenerator
@@ -24,7 +24,7 @@ from ...lib.gridfinityUtils import binGrid
 from ...lib.gridfinityUtils import wallCreases
 from ...lib.gridfinityUtils.wallCreaseGenerator import createCreaseFolds
 from ...lib.gridfinityUtils.binBodyGeneratorInput import BinBodyGeneratorInput, BinBodyCompartmentDefinition
-from ...lib.gridfinityUtils.binBodyLipGeneratorInput import LIP_TYPE_FULL, lipTopTrimHeight
+from ...lib.gridfinityUtils.binBodyLipGeneratorInput import LIP_TYPE_FULL, lipTopTrimHeight, hasLipBottomChamfer, recessWallThickness, recessDepth
 from ...lib.gridfinityUtils.binBodyTabGeneratorInput import BinBodyTabGeneratorInput
 from ...lib.gridfinityUtils.binBodyTabGenerator import createGridfinityBinBodyTab, createTabHollowCuts, TabCavity, TabWallOpenings
 from ...lib.ui.unsupportedDesignTypeException import UnsupportedDesignTypeException
@@ -334,7 +334,7 @@ def buildBin(
     binBodyInput.binCornerFilletRadius = const.BIN_CORNER_FILLET_RADIUS - xyClearance
     # a shaped hollow bin gets its cavity once trimmed to the shape
     binBodyInput.isSolid = isSolid or isShelled or shaped
-    binBodyInput.hasLipBottomChamfer = not isSolid
+    binBodyInput.hasLipBottomChamfer = hasLipBottomChamfer(isSolid, state.lipType)
     binBodyInput.wallThickness = state.wallThickness
     binBodyInput.hasScoop = state.hasScoop and isHollow and not shaped
     binBodyInput.scoopMaxRadius = state.scoopMaxRadius
@@ -460,6 +460,28 @@ def buildBin(
             if lipSupport is not None:
                 combineUtils.cutBody(cavity, commonUtils.objectCollectionFromList([lipSupport]), gridfinityBinComponent, name='Lip support from cavity cut')
         combineUtils.cutBody(binBody, commonUtils.objectCollectionFromList([cavity]), gridfinityBinComponent, name='Cavity cut')
+
+    if isSolid and state.generateBody and state.recessDepth > 0:
+        # cut in from the top inside the walls with a flat floor, a plain bin's outline is a single cell, see createBinLipSupport
+        topZ = binBodyTopHeight(binBodyInput)
+        depth = recessDepth(state.recessDepth, topZ.value)
+        recess = createShapeCavity(
+            outline if shaped else [(0, 0)],
+            outlineGrid if shaped else shapeGridInput(gridWidth * columns, gridLength * rows, xyClearance),
+            recessWallThickness(binBodyInput.wallThickness, binBodyInput.hasLip, binBodyInput.lipType, xyClearance),
+            topZ,
+            gridfinityBinComponent,
+            name='Recess',
+            depth=Dim.length(depth) if depth is not None else None,
+            hasFloorFillet=False,
+        )
+        if binBodyInput.hasLip and binBodyInput.lipType == LIP_TYPE_FULL:
+            # the support under the lip's tip down to the recess floor, taken out of the recess like a shaped bin's cavity
+            floorZ = topZ.value - depth if depth is not None else const.BIN_COMPARTMENT_BOTTOM_THICKNESS
+            lipSupport = createBinLipSupport(binBodyInput, floorZ, gridfinityBinComponent)
+            if lipSupport is not None:
+                combineUtils.cutBody(recess, commonUtils.objectCollectionFromList([lipSupport]), gridfinityBinComponent, name='Lip support from recess cut')
+        combineUtils.cutBody(binBody, commonUtils.objectCollectionFromList([recess]), gridfinityBinComponent, name='Recess cut')
 
     if state.generateBody and len(creases) > 0:
         # panels from where the floor fillet ends up the inside of the wall to the body top

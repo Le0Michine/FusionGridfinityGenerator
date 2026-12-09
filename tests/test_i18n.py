@@ -109,6 +109,12 @@ def test_value_translates_an_english_text_the_add_in_got_as_data(german):
     assert german.value("Not a text of the add-in") == "Not a text of the add-in"
 
 
+def test_the_straight_lip_shows_translated_and_reads_back_in_english(german):
+    shown = german.item("Light straight")
+    assert shown == "Leicht, gerade"
+    assert german.key(shown) == "Light straight"
+
+
 def test_dropdown_item_reads_back_in_english(german):
     shown = german.item("Hollow")
     assert shown != "Hollow"

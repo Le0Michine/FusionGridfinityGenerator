@@ -161,6 +161,7 @@ PARTS_DE: dict[str, str] = {
     'compartment': 'Fach',
     'compartments top clearance': 'Fächer, Freiraum oben',
     'cavity': 'Hohlraum',
+    'recess': 'Aussparung',
     'label tab': 'Beschriftungslasche',
     'label': 'Beschriftung',
     'hollow': 'Aushöhlung',

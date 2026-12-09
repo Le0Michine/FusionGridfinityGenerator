@@ -5,7 +5,7 @@ from .. import i18n
 from ...lib import fusion360utils as futil
 from . import const, combineUtils, faceUtils, commonUtils, sketchUtils, extrudeUtils, baseGenerator, edgeUtils, filletUtils, geometryUtils, binGrid, patternUtils
 from .baseGeneratorInput import BaseGeneratorInput
-from .binBodyLipGeneratorInput import BinBodyLipGeneratorInput, LIP_TYPE_FULL, lipSharpTop
+from .binBodyLipGeneratorInput import BinBodyLipGeneratorInput, LIP_TYPE_FULL, lipSharpTop, lightLipInnerInset
 from .dim import Dim, valueInput, lengthInput, applyTo
 
 app = adsk.core.Application.get()
@@ -28,7 +28,7 @@ def lipInnerInset(lipType: str, xyClearance: float) -> Dim:
     if lipType == LIP_TYPE_FULL:
         # the bottom section ends below the lip bottom, at the lip bottom it's in from the mid section by the rest
         return lipSocketTop(xyClearance) - Dim.length(const.BIN_BASE_MID_SECTION_HEIGH) - Dim.length(xyClearance * 2)
-    return Dim.length(const.BIN_LIP_WALL_THICKNESS - xyClearance)
+    return Dim.length(lightLipInnerInset(xyClearance))
 
 def createShapeLipSocket(
     input: BinBodyLipGeneratorInput,

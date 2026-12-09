@@ -103,6 +103,18 @@ def test_tags_without_added_settings_build_as_older_versions_did(current):
     assert "binLength" in missing
 
 
+def test_solid_bins_of_older_tags_stay_filled(current):
+    """A recess set in the dialog doesn't carry over to a bin built before there were recesses, issue #234"""
+    current = dataclasses.replace(current, binType="Solid", recessDepth=1.0)
+    (state, _) = read(json.dumps({"generator": BIN, "settings": {"binType": "Solid"}}), current, isFromTag=True)
+    assert state.recessDepth == 0
+
+
+def test_recess_depth_is_read_in_mm(current):
+    (state, _) = read(settings_text(binType="Solid", recessDepth=10), current)
+    assert state.recessDepth == pytest.approx(1.0)
+
+
 def test_tags_keep_the_added_settings_they_have(current):
     (state, _) = read(settings_text(lipType="Full", tabTopOffset=1.5), current, isFromTag=True)
     assert state.lipType == "Full"

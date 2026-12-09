@@ -1,0 +1,11 @@
+{
+    "description": "2x1x3 solid bin recessed 10 mm under a light straight lip, its walls as thick as the lip going straight down into the recess",
+    "generator": "bin",
+    "settings": {
+        "binLength": 1,
+        "binHeight": 3,
+        "binType": "Solid",
+        "lipType": "Light straight",
+        "recessDepth": 10
+    }
+}

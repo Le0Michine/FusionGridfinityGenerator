@@ -1,0 +1,10 @@
+{
+    "description": "2x1x3 solid bin recessed 10 mm in from its top under a light lip, the chamfer under the lip meeting the recess walls, as in issue #234",
+    "generator": "bin",
+    "settings": {
+        "binLength": 1,
+        "binHeight": 3,
+        "binType": "Solid",
+        "recessDepth": 10
+    }
+}

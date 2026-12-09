@@ -15,6 +15,7 @@ MM_FIELDS = {
     GENERATOR_BIN: {
         'baseWidth', 'baseLength', 'heightUnit', 'xyClearance', 'wallThickness', 'screwHoleDiameter',
         'magnetCutoutDiameter', 'magnetCutoutDepth', 'scoopMaxRadius', 'tabWidth', 'tabTopOffset', 'creaseDepth',
+        'recessDepth',
     },
     GENERATOR_BASEPLATE: {
         'baseWidth', 'baseLength', 'xyClearance', 'magnetSocketSize', 'magnetSocketDepth', 'screwHoleSize',
@@ -62,6 +63,8 @@ ADDED_FIELDS = {
         'lipType': 'Light',
         'isLipTopTrimmed': True,
         'tabTopOffset': 0.5,
+        # solid bins were filled
+        'recessDepth': 0.0,
     },
     GENERATOR_BASEPLATE: {},
 }

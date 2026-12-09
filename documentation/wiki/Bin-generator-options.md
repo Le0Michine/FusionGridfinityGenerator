@@ -131,7 +131,12 @@ A filled bin, intended as a start for further editing, for example subtracting a
 ## Bin wall thickness
 Default: <!-- default:bin_wall_thickness -->
 
-Thickness of the bin walls, and of the bottom of a shelled bin, from 0.4 to 5 mm.
+Thickness of the bin walls, and of the bottom of a shelled bin, from 0.4 to 5 mm. A solid bin has no walls, under a light lip it sets where the chamfer below the lip meets the bin top, so cutting into the top leaves walls of this thickness. It's also the thickness of the walls around a solid bin's recess.
+
+## Recess depth
+Default: <!-- default:bin_recess_depth -->
+
+For solid bins, how deep the bin is cut in from its top, inside walls of the bin wall thickness, leaving the rest of it solid. The recess has a flat floor without a fillet along it. 0 leaves the bin filled, a depth past the bin's height goes down to its floor like a hollow bin. Under a full lip the recess keeps the support of the lip's tip. Under a light straight lip, which has no chamfer leading into a thinner wall, the walls are at least as thick as the lip.
 
 ## Generate lip for stackability
 Default: <!-- default:with_lip -->
@@ -148,7 +153,8 @@ Adds little notches along the edge of the lip preventing stacked bins from slidi
 ## Lip type
 Default: <!-- default:lip_type -->
 
-**Light** keeps the same contact geometry as the original profile but reduces the lip thickness.  
+**Light** keeps the same contact geometry as the original profile but reduces the lip thickness, a chamfer under it widening the wall into the lip.  
+**Light straight**, only for solid bins, goes straight down to the bin top without the chamfer.  
 **Full** follows the original Gridfinity profile, narrowing to an inner tip with a support under it, and a scoop wall as thick as the tip.
 
 ## Trim lip top

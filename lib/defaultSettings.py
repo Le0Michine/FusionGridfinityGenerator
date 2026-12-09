@@ -15,6 +15,7 @@ BIN = {
     'wallThickness': 1.2,
     'binType': 'Hollow',
     'isShellRounded': True,
+    'recessDepth': 0.0,
     'generateBase': True,
     'generateBody': True,
     'hasJointOrigins': False,
