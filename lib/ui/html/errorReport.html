@@ -116,23 +116,24 @@
 <div class="message" id="message"></div>
 <div class="muted" id="environment"></div>
 <div class="actions">
-    <button id="copy">Copy report</button>
-    <button id="openIssue">Copy and open an issue</button>
+    <button id="copy" data-i18n="report.copy_report">Copy report</button>
+    <button id="openIssue" data-i18n="report.copy_and_open_an_issue">Copy and open an issue</button>
     <span id="status" class="muted"></span>
 </div>
 <details open>
-    <summary>Stack trace</summary>
+    <summary data-i18n="report.stack_trace">Stack trace</summary>
     <pre id="trace"></pre>
 </details>
 <details id="configSection">
-    <summary>Config</summary>
+    <summary data-i18n="report.config">Config</summary>
     <pre id="config"></pre>
 </details>
 <details id="previousConfigSection">
-    <summary>Config before the rebuild</summary>
+    <summary data-i18n="report.config_before_the_rebuild">Config before the rebuild</summary>
     <pre id="previousConfig"></pre>
 </details>
 <textarea id="reportText" readonly></textarea>
+<script src="i18n.js"></script>
 <script src="fusionBridge.js"></script>
 <script>
     let report = null;
@@ -181,17 +182,17 @@
         fusionBridge.send(action).then((answer) => {
             if ((answer && answer.copied) || copyHere(action)) {
                 showStatus(action !== 'openIssue'
-                    ? 'Copied, paste it into the issue'
+                    ? i18n.t('report.copied_paste_it_into_the')
                     : report.issueClipboardIsConfig
-                        ? 'The config didn\'t fit the link, it\'s copied, paste it into the issue\'s Config box'
+                        ? i18n.t('report.config_did_not_fit_the_link')
                         : report.issueClipboardIsPreviousConfig
-                            ? 'The config from before the rebuild didn\'t fit the link, it\'s copied, paste it into the issue\'s Config before the rebuild box'
-                            : 'Copied, the issue has the report', 'ok');
+                            ? i18n.t('report.previous_config_did_not_fit_the_link')
+                            : i18n.t('report.copied_the_issue_has_the_report'), 'ok');
             } else {
                 // the whole report shown selected, to copy by hand
                 document.getElementById('reportText').classList.add('shown');
                 document.getElementById('reportText').select();
-                showStatus('Couldn\'t copy, the report below is selected to copy it', 'failed');
+                showStatus(i18n.t('report.couldnt_copy'), 'failed');
             }
         });
     }

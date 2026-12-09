@@ -113,6 +113,7 @@
 <body>
 <div id="drawing"></div>
 <div id="caption"></div>
+<script src="../../../lib/ui/html/i18n.js"></script>
 <script src="../../../lib/ui/html/fusionBridge.js"></script>
 <script>
     // spare room below the caption, so its last line isn't cut off by rounding
@@ -223,12 +224,12 @@
             const top = Math.floor(plateIndex / columns) * (plateHeight + numberHeight + gapY * scale) + numberHeight;
             if (count > 1) {
                 const number = svgElement('text', { class: 'plate-number', x: left + plateWidth / 2, y: top - 4 });
-                number.textContent = `Plate ${plateIndex + 1}`;
+                number.textContent = i18n.t('plates.plate', { number: plateIndex + 1 });
                 svg.appendChild(number);
             }
             svg.appendChild(withTitle(
                 svgElement('rect', { class: 'bed', x: left, y: top, width: plateWidth, height: plateHeight, rx: 3 }),
-                `Plate ${plateIndex + 1}, ${bodies.length} bod${bodies.length === 1 ? 'y' : 'ies'}`,
+                bodies.length === 1 ? i18n.t('plates.plate_one_body', { number: plateIndex + 1 }) : i18n.t('plates.plate_bodies', { number: plateIndex + 1, count: bodies.length }),
             ));
             // the margin is a few pixels at this scale, at least one keeps it visible
             const margin = data.margin > 0 ? Math.max(data.margin * scale, 1) : 0;
@@ -239,7 +240,7 @@
                 const [x0, y0, x1, y1] = kept.area;
                 svg.appendChild(withTitle(
                     svgElement('rect', { class: 'kept', x: left + x0 * scale, y: top + plateHeight - y1 * scale, width: (x1 - x0) * scale, height: (y1 - y0) * scale }),
-                    `${kept.name}, kept free`,
+                    i18n.t('plates.kept_free', { name: kept.name }),
                 ));
             }
             for (const body of bodies) {
@@ -249,7 +250,10 @@
                 const bodyHeight = Math.max(body.length * scale, 1);
                 svg.appendChild(withTitle(
                     svgElement('rect', { class: ['body', body.kind, body.fits ? '' : 'too-big', body.clear === false ? 'not-clear' : ''].filter(Boolean).join(' '), x: x, y: y, width: bodyWidth, height: bodyHeight, rx: 1.5 }),
-                    `${body.name}${body.kind ? `, ${body.kind}` : ''}, ${body.width.toFixed(1)} x ${body.length.toFixed(1)} mm${body.turned ? ', turned' : ''}${body.fits ? '' : ', bigger than the bed'}${body.clear === false ? ', on an area kept free' : ''}`,
+                    i18n.t('plates.body_size', { name: body.name, kind: body.kind ? `, ${i18n.value(body.kind)}` : '', width: body.width.toFixed(1), length: body.length.toFixed(1) })
+                    + (body.turned ? i18n.t('plates.turned') : '')
+                    + (body.fits ? '' : i18n.t('plates.bigger_than_the_bed'))
+                    + (body.clear === false ? i18n.t('plates.on_an_area_kept_free') : ''),
                 ));
                 if (body.cells) {
                     drawCells(svg, body.cells, x, y, bodyWidth, bodyHeight);

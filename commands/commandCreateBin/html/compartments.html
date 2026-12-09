@@ -273,6 +273,7 @@
 <div id="grid"></div>
 <div id="drawing"></div>
 <div id="editor"></div>
+<script src="../../../lib/ui/html/i18n.js"></script>
 <script src="../../../lib/ui/html/fusionBridge.js"></script>
 <script>
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -439,7 +440,7 @@
             const pocketHeight = Math.max(p.length * layout.cellLength - WALL, 1);
             const rect = svgElement('rect', { class: 'pocket' + (p === selected ? ' selected' : ''), x: x, y: y, width: pocketWidth, height: pocketHeight, rx: 2 });
             const title = svgElement('title', {});
-            title.textContent = `${p.width} x ${p.length} cells` + (p.depth !== null ? `, ${p.depth} mm deep` : '');
+            title.textContent = p.depth !== null ? i18n.t('compartments.pocket_cells_deep', { width: p.width, length: p.length, depth: p.depth }) : i18n.t('compartments.pocket_cells', { width: p.width, length: p.length });
             rect.appendChild(title);
             svg.appendChild(rect);
 
@@ -611,8 +612,8 @@
 
     // shown with and without a pocket selected
     function resetButton() {
-        const reset = htmlElement('button', {}, 'Reset all');
-        reset.title = 'Back to single cells, without labels or depths';
+        const reset = htmlElement('button', {}, i18n.t('compartments.reset_all'));
+        reset.title = i18n.t('compartments.back_to_single_cells_without');
         reset.disabled = data.pockets.every((item) => item.width === 1 && item.length === 1 && item.depth === null && !item.label && item.icon === 'Default');
         reset.addEventListener('click', resetAll);
         return reset;
@@ -623,8 +624,8 @@
         editor.replaceChildren();
         const p = selectedPocket();
         if (!p) {
-            editor.appendChild(htmlElement('div', { class: 'hint' }, 'Drag across cells to merge them into a pocket.'));
-            editor.appendChild(htmlElement('div', { class: 'hint' }, 'Click a pocket to set its label and depth.'));
+            editor.appendChild(htmlElement('div', { class: 'hint' }, i18n.t('compartments.drag_across_cells_to_merge')));
+            editor.appendChild(htmlElement('div', { class: 'hint' }, i18n.t('compartments.click_a_pocket_to_set')));
             const buttons = htmlElement('div', { class: 'buttons' });
             buttons.appendChild(resetButton());
             editor.appendChild(buttons);
@@ -632,11 +633,11 @@
         }
 
         const labelRow = htmlElement('div', { class: 'row' });
-        labelRow.appendChild(htmlElement('label', {}, 'Label'));
-        const labelInput = htmlElement('input', { type: 'text', placeholder: data.defaultLabel || 'label tab text' });
+        labelRow.appendChild(htmlElement('label', {}, i18n.t('common.label')));
+        const labelInput = htmlElement('input', { type: 'text', placeholder: data.defaultLabel || i18n.t('compartments.label_tab_text') });
         labelInput.value = p.label;
         labelInput.disabled = !data.hasTab;
-        labelInput.title = data.hasTab ? 'Empty takes the text from the label tab section' : 'Turn on the label tab to label pockets';
+        labelInput.title = data.hasTab ? i18n.t('compartments.empty_takes_the_text_from') : i18n.t('compartments.turn_on_the_label_tab');
         labelInput.addEventListener('input', () => {
             p.label = labelInput.value;
             renderDrawing();
@@ -646,12 +647,12 @@
         editor.appendChild(labelRow);
 
         const iconRow = htmlElement('div', { class: 'row' });
-        iconRow.appendChild(htmlElement('label', {}, 'Icon'));
+        iconRow.appendChild(htmlElement('label', {}, i18n.t('compartments.icon')));
         const iconPicker = picker(
             data.icons.map((icon) => ({
                 value: icon.name,
-                text: icon.name === 'Default' ? `Default (${data.defaultIcon})` : icon.name,
-                group: icon.group,
+                text: icon.name === 'Default' ? i18n.t('compartments.default_icon', { name: i18n.value(data.defaultIcon) }) : i18n.value(icon.name),
+                group: icon.group ? i18n.value(icon.group) : icon.group,
                 image: iconImage(icon.name === 'Default' ? data.defaultIcon : icon.name, isDark()),
             })),
             p.icon,
@@ -666,10 +667,10 @@
         editor.appendChild(iconRow);
 
         const depthRow = htmlElement('div', { class: 'row' });
-        depthRow.appendChild(htmlElement('label', {}, 'Depth'));
-        const depthInput = htmlElement('input', { type: 'number', min: '1', step: '0.5', placeholder: `full, ${data.fullDepth}` });
+        depthRow.appendChild(htmlElement('label', {}, i18n.t('compartments.depth')));
+        const depthInput = htmlElement('input', { type: 'number', min: '1', step: '0.5', placeholder: i18n.t('compartments.full_depth', { depth: data.fullDepth }) });
         depthInput.value = p.depth === null ? '' : p.depth;
-        depthInput.title = 'From the top of the bin, empty for the full depth';
+        depthInput.title = i18n.t('compartments.from_the_top_of_the');
         depthInput.addEventListener('change', () => {
             const value = parseFloat(depthInput.value);
             p.depth = isFinite(value) && value > 0 && value < data.fullDepth ? value : null;
@@ -681,13 +682,13 @@
         depthRow.appendChild(htmlElement('span', { class: 'unit' }, 'mm'));
         const buttons = htmlElement('div', { class: 'buttons' });
         buttons.style.flex = '1';
-        const splitButton = htmlElement('button', {}, 'Split');
+        const splitButton = htmlElement('button', {}, i18n.t('compartments.split'));
         splitButton.disabled = p.width === 1 && p.length === 1;
-        splitButton.title = 'Back to single cells';
+        splitButton.title = i18n.t('compartments.back_to_single_cells');
         splitButton.addEventListener('click', () => split(p));
         // changes apply as they're made, this only lets go of the pocket
-        const doneButton = htmlElement('button', {}, 'Done');
-        doneButton.title = 'Finish editing this compartment, changes are already applied';
+        const doneButton = htmlElement('button', {}, i18n.t('compartments.done'));
+        doneButton.title = i18n.t('compartments.finish_editing_this_compartment_chan');
         doneButton.addEventListener('click', () => {
             selectedCell = null;
             render();
@@ -734,14 +735,14 @@
         const grid = document.getElementById('grid');
         grid.replaceChildren();
         grid.appendChild(htmlElement('span', { class: 'field-label' }, 'Grid'));
-        grid.appendChild(stepper('X', 'Cells along the bin width', data.columns, (columns) => setGrid(columns, data.rows)));
-        grid.appendChild(stepper('Y', 'Cells along the bin length', data.rows, (rows) => setGrid(data.columns, rows)));
+        grid.appendChild(stepper('X', i18n.t('compartments.cells_along_the_bin_width'), data.columns, (columns) => setGrid(columns, data.rows)));
+        grid.appendChild(stepper('Y', i18n.t('compartments.cells_along_the_bin_length'), data.rows, (rows) => setGrid(data.columns, rows)));
         const tooSmall = data.cellWidth < data.minCellSize || data.cellLength < data.minCellSize;
-        const size = htmlElement('span', { class: 'cell-size' + (tooSmall ? ' too-small' : '') }, `cell ${data.cellWidth} x ${data.cellLength} mm`);
-        size.title = tooSmall ? `Cells under ${data.minCellSize} mm are too small for the compartment corner fillets` : 'Size of one cell inside its walls';
+        const size = htmlElement('span', { class: 'cell-size' + (tooSmall ? ' too-small' : '') }, i18n.t('compartments.cell_size', { width: data.cellWidth, length: data.cellLength }));
+        size.title = tooSmall ? i18n.t('compartments.cells_too_small', { size: data.minCellSize }) : i18n.t('compartments.size_of_one_cell_inside');
         grid.appendChild(size);
-        const reset = htmlElement('button', { class: 'grid-reset' }, 'Clear');
-        reset.title = 'Back to a single cell';
+        const reset = htmlElement('button', { class: 'grid-reset' }, i18n.t('common.clear'));
+        reset.title = i18n.t('compartments.back_to_a_single_cell');
         reset.disabled = data.columns === 1 && data.rows === 1;
         reset.addEventListener('click', () => setGrid(1, 1));
         grid.appendChild(reset);
